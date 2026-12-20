@@ -143,8 +143,6 @@ NO_ENDPOINT = {
   "canton":   "the network is permissioned and its scan interface refuses an "
               "anonymous caller, so what its validators run cannot be read "
               "from outside",
-  "quantova": "no mainnet address resolves yet, and the testnet address "
-              "answers for a different host, so there is nothing to ask",
 }
 
 

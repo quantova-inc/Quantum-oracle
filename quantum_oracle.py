@@ -19,7 +19,7 @@ oracle saw.
 # This file is part of the GLERX quantum readiness oracle, built and
 # operated by GLERX at glerx.com. It is not affiliated with any other
 # index, tracker or oracle.
-import io, json, os, re, sys, time
+import copy, io, json, os, re, sys, time
 import quantum_layers as QL
 import quantum_repo as R
 import quantum_probe as P
@@ -765,16 +765,74 @@ def sovereignty_pass(rows):
     return rows
 
 
+# How often a pass that is still running publishes what it has. A whole pass
+# takes about ninety minutes and the index was written once, at the end, so a
+# reader watching the board saw nothing at all for an hour and a half and then
+# everything at once. The board now grows in front of them.
+PUBLISH_EVERY = float(os.environ.get("QO_PUBLISH_EVERY", "60"))
+
+
 def main(argv):
     names = CH.ordered()
     want = [a for a in argv if a in names] or names
     rows = []
     t0 = time.time()
+    last = 0.0
     for cid in want:
         try:
-            rows.append(scan(cid))
+            rec = scan(cid)
+            crosscheck(rec)
+            rows.append(rec)
         except Exception as e:
             print("%-10s failed, %s" % (cid, str(e)[:110]))
+        # What has been read so far, published on its own copy so the gates
+        # cannot zero a score on a record this pass is still working with.
+        if rows and time.time() - last > PUBLISH_EVERY:
+            try:
+                publish(copy.deepcopy(rows), t0, len(want), quiet=True)
+                last = time.time()
+            except Exception as e:
+                print("partial publish failed, %s" % str(e)[:90])
+    publish(rows, t0, len(want))
+    return 0
+
+
+def crosscheck(rec):
+    """The second reader, run once as a chain is read rather than at the end.
+
+    This used to run over every chain in one sweep after the whole pass, which
+    was fine while the index was written once. A pass that publishes what it
+    has every minute would have re run the second reader over every chain read
+    so far, every minute, which is the same work a number of times equal to
+    the number of chains left.
+    """
+    try:
+        # Four hundred and twenty three findings carry more than one scheme,
+        # and only the first ever reached the second reader.
+        rs = [RC.make(repo=e.get("repo") or rec.get("repo"),
+                      commit=e.get("commit") or rec.get("running_commit"),
+                      path=e.get("path"), scheme=sch,
+                      ground=e.get("ground"), blob=e.get("blob"))
+              for e in (rec.get("evidence") or [])
+              for sch in (e.get("schemes") or [])]
+        if rs:
+            # The cap used to be sixty while the gate demands every published
+            # finding be checked, so the sixteen largest networks were
+            # unpublishable on arithmetic alone whatever the second reader
+            # found. Tezos publishes four hundred and fifty four findings and
+            # Hedera six hundred and fifteen. Either the cap goes or those
+            # chains never appear, and a figure nobody checked is not one this
+            # index should carry, so the cap goes.
+            res = VER.run(rs, workers=8)
+            rec["crosscheck"] = VER.report(res)
+            rec["crosscheck"]["submitted"] = len(rs)
+    except Exception as e:
+        rec["crosscheck"] = {"error": str(e)[:90]}
+    return rec
+
+
+def publish(rows, t0, expected, quiet=False):
+    """Everything read so far, gated and written where the site serves it."""
     import datetime
     today = datetime.date.today()
     for r in rows:
@@ -798,39 +856,22 @@ def main(argv):
 
     rows = sovereignty_pass(rows)
 
-    # nothing is published that cannot pass every gate
-    for rec in rows:
-        try:
-            # Four hundred and twenty three findings carry more than one
-            # scheme, and only the first ever reached the second reader.
-            rs = [RC.make(repo=e.get("repo") or rec.get("repo"),
-                          commit=e.get("commit") or rec.get("running_commit"),
-                          path=e.get("path"), scheme=sch,
-                          ground=e.get("ground"), blob=e.get("blob"))
-                  for e in (rec.get("evidence") or [])
-                  for sch in (e.get("schemes") or [])]
-            if rs:
-                # The cap used to be sixty while the gate demands every
-                # published finding be checked, so the sixteen largest
-                # networks were unpublishable on arithmetic alone whatever the
-                # second reader found. Tezos publishes four hundred and fifty
-                # four findings and Hedera six hundred and fifteen. Either the
-                # cap goes or those chains never appear, and a figure nobody
-                # checked is not one this index should carry, so the cap goes.
-                res = VER.run(rs, workers=8)
-                rec["crosscheck"] = VER.report(res)
-                rec["crosscheck"]["submitted"] = len(rs)
-        except Exception as e:
-            rec["crosscheck"] = {"error": str(e)[:90]}
     rows, held = GATE.apply(rows)
-    print("")
-    print("publication gate: %d of %d chains cleared, %d withheld"
-          % (len(rows) - held, len(rows), held))
+    if not quiet:
+        print("")
+        print("publication gate: %d of %d chains cleared, %d withheld"
+              % (len(rows) - held, len(rows), held))
     rows = TIER.order(rows)
     for i, r in enumerate(rows, 1):
         r["rank"] = i
     doc = {"written": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "took_seconds": round(time.time() - t0, 1),
+           # A reader has to be able to tell a board that is still being read
+           # from a finished one, so a pass that has not reached every network
+           # says so and says how many it is still working through.
+           "reading": len(rows) < expected,
+           "read_so_far": len(rows),
+           "networks_expected": expected,
            "model": {"layers": QL.LAYERS, "stages": QL.STAGES,
                      "tiers": TIER.TIERS, "weight_total": QL.TOTAL_WEIGHT,
                      "languages": CH.by_language(),
@@ -849,8 +890,10 @@ def main(argv):
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(part, OUT)
-    print("")
-    print("wrote %s, %d networks in %.1fs" % (OUT, len(rows), time.time() - t0))
+    if not quiet:
+        print("")
+        print("wrote %s, %d networks in %.1fs"
+              % (OUT, len(rows), time.time() - t0))
     return 0
 
 

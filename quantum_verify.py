@@ -49,6 +49,13 @@ SCHEMES = {
     "classic-mceliece": ["mceliece", "classicmceliece"],
     "picnic":   ["picnic"],
     "sqisign":  ["sqisign"],
+    # Streamlined NTRU Prime is what Decred's mixing actually imports, as
+    # sntrup4591761. This reader had no entry for the family at all, so it
+    # looked for the bare word ntru, did not find it, and reported five real
+    # findings as absent. The whole chain was then withheld on a disagreement
+    # that was this reader's fault rather than the scanner's.
+    "ntru":     ["ntru", "ntruprime", "sntrup", "ntruhps", "ntruhrss",
+                 "streamlinedntruprime"],
 }
 
 # Words in the file that make a cryptographic reading of a name credible. The
@@ -104,13 +111,37 @@ def present(scheme, path, text):
         for sub in re.split(r"[._\-]+", seg):
             if sub:
                 seg_bag |= pieces(sub)
+    # The text with punctuation taken out, for two spellings the word bag
+    # cannot hold. A hyphen ends a word, so ml-dsa becomes ml and dsa and the
+    # name is gone, and a parameter set runs the number into the name, so
+    # MlDsa87 becomes mldsa87 and sntrup4591761 becomes exactly that. Stellar
+    # writes both in the same repository and this reader found neither, so
+    # three real findings were reported absent and the chain was withheld.
+    flat_text = re.sub(r"[^a-z0-9]", "", (text or "").lower())
+
+    def carried(flat):
+        """Whether a word in this file is this name, or this name and a number."""
+        if flat in bag:
+            return True
+        for w in bag:
+            if w.startswith(flat) and w[len(flat):].isdigit():
+                return True
+        return False
+
     for n in names:
         flat = re.sub(r"[^a-z0-9]", "", n)
         if flat in seg_bag:
             return True, "named by the path"
         if len(flat) >= 6 and flat in flat_path:
             return True, "named inside the path"
-        if flat in bag:
+        if carried(flat):
+            if CRYPTO.search(text or ""):
+                return True, "named in a file that does cryptographic work"
+            return False, "named, but nothing cryptographic in the file"
+        # A name of five characters or more, found in the file with its
+        # punctuation removed. Short names are left to the word bag, because
+        # lms inside realms is exactly what that bag exists to refuse.
+        if len(flat) >= 5 and flat in flat_text:
             if CRYPTO.search(text or ""):
                 return True, "named in a file that does cryptographic work"
             return False, "named, but nothing cryptographic in the file"

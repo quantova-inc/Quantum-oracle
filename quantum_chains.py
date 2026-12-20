@@ -95,7 +95,12 @@ CHAINS = {
                     node="Rust",   contract="none",      repo="kaspanet/rusty-kaspa"),
   "iota":      dict(sym="IOTA", name="IOTA",           layer=1, genesis="2025-05-05",
                     node="Rust",   contract="Move",      repo="iotaledger/iota"),
-  "quantova":  dict(sym="QTOV", name="Quantova",       layer=1, genesis="2026-01-08",
+  # Mainnet opened on 20 December 2026. The date is taken from the chain
+  # rather than from anybody's announcement. Q-Mainnet-1 answers, its head is
+  # advancing, and the head height divided by the measured block time of about
+  # a third of a second puts the first block in the morning of that day. The
+  # date written here before was January, eleven months out.
+  "quantova":  dict(sym="QTOV", name="Quantova",       layer=1, genesis="2026-12-20",
                     node="Rust",   contract="Quanta",    repo="Quantova/Quantova-Chain"),
 
   # ---- Java and C# -----------------------------------------------------
