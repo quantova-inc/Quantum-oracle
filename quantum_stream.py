@@ -28,7 +28,15 @@ FILE = os.environ.get("QSTREAM_FILE", "quantum.json")
 EVERY = float(os.environ.get("QSTREAM_EVERY", "5"))
 
 # the string every web socket handshake is signed against, from RFC 6455
-MAGIC = "258EAFA5-E914-47DA-95CA-5AB0DC85B11F"
+# RFC 6455 section 1.3. The last group is C5AB0DC85B11. An earlier version of
+# this file carried 5AB0DC85B11F, the same characters shifted by one, which is
+# still a well formed GUID and produces a well formed accept key of exactly the
+# right length. Every check written here compared the server against the same
+# wrong constant and agreed with itself, and a raw client that reads only the
+# status line saw 101 and called it proven. No real client could connect,
+# because every one of them computes this value independently and refuses a
+# handshake that does not match.
+MAGIC = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
 _clients = []
 _lock = threading.Lock()
@@ -143,6 +151,23 @@ def _summary(doc):
                        for r in by]}
 
 
+def wants_summary(path):
+    """Whether this reader asked for the short message.
+
+    Both spellings are accepted because only one of them survives the way a
+    site is usually served. A regular expression rule matching any address
+    with two segments took /quantum-stream/summary before the rule for the
+    socket itself could, and answered 404, while /quantum-stream reached the
+    socket perfectly well. A reader behind such a rule can ask with a query
+    instead and does not have to know why.
+    """
+    p = (path or "").split("#", 1)[0]
+    head, _, query = p.partition("?")
+    if head.rstrip("/").endswith("summary"):
+        return True
+    return "summary" in [x.split("=")[0] for x in query.split("&") if x]
+
+
 def _client(conn, addr):
     ok, path = _handshake(conn)
     if not ok:
@@ -160,7 +185,7 @@ def _client(conn, addr):
                          "source": "https://github.com/quantova-inc/Quantum-oracle",
                          "written": st["written"],
                          "digest": st["digest"]})
-            _send(conn, _summary(st["doc"]) if path.rstrip("/").endswith("summary")
+            _send(conn, _summary(st["doc"]) if wants_summary(path)
                   else {"type": "index", "written": st["written"],
                         "digest": st["digest"], "doc": st["doc"]})
         while True:
@@ -215,6 +240,7 @@ def serve():
     print("quantum stream on ws://%s:%d  reading %s" % (HOST, PORT, FILE))
     print("  /         the whole index on connect, then a message on every change")
     print("  /summary  one line per network on connect, then the same changes")
+    print("  ?summary  the same, for a reader served behind a path rule")
     while True:
         conn, addr = s.accept()
         conn.settimeout(300)

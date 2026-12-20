@@ -394,6 +394,40 @@ def test_live():
         check("bitcoin negative control", "error " + str(e)[:40], "ok")
 
 
+def test_stream():
+    """The socket answers a handshake the way every client computes it.
+
+    This is checked against the worked example printed in RFC 6455 rather than
+    against this index's own constant. The GUID in this file was wrong by one
+    character for its whole life, which still produced a well formed accept key
+    of exactly the right length, so a check that compared the server against
+    its own constant agreed with itself every time and a raw client reading
+    only the status line saw 101 and reported success. No browser could
+    connect. A test is worth nothing if it shares the mistake it is checking.
+    """
+    print("")
+    print("the socket")
+    import quantum_stream as ST
+
+    # RFC 6455 section 1.3, the example key and the accept it must produce
+    check("the handshake matches the worked example in RFC 6455",
+          ST._accept_key("dGhlIHNhbXBsZSBub25jZQ=="),
+          "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=")
+    check("and the GUID is the one the standard names",
+          ST.MAGIC, "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")
+
+    # Both spellings of the short feed, because a path rule in front of the
+    # socket takes a second segment before the socket can.
+    for p in ("/quantum-stream/summary", "/quantum-stream?summary", "/summary"):
+        check("  %s asks for the summary" % p, ST.wants_summary(p), True)
+    for p in ("/quantum-stream", "/", "/quantum-stream?x=1"):
+        check("  %s asks for the whole index" % p, ST.wants_summary(p), False)
+
+    # A frame a client can actually read.
+    f = ST._frame("hi")
+    check("a short frame is unmasked text", (f[0], f[1]), (0x81, 2))
+
+
 def test_endpoints():
     """Every network on the board can be asked, or says why it cannot."""
     print("")
@@ -517,6 +551,7 @@ def main():
     test_hash()
     test_exposure()
     test_gates()
+    test_stream()
     if online:
         try:
             test_live()
