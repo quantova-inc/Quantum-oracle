@@ -1,0 +1,507 @@
+{
+ "written": "2026-12-20T04:19:13Z",
+ "kits": [
+  {
+   "id": "web3.js",
+   "name": "Web3.js",
+   "repo": "web3/web3.js",
+   "native": false,
+   "chains": [
+    "ethereum",
+    "etc",
+    "polygon",
+    "arbitrum",
+    "optimism",
+    "scroll",
+    "avalanche",
+    "vechain",
+    "tron",
+    "hedera"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v4.16.0",
+   "commit": "aa197b8f7914ff336423c4081459c9bf7867c4b3",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "ethers.js",
+   "name": "ethers.js",
+   "repo": "ethers-io/ethers.js",
+   "native": false,
+   "chains": [
+    "ethereum",
+    "etc",
+    "polygon",
+    "arbitrum",
+    "optimism",
+    "scroll",
+    "avalanche",
+    "zksync",
+    "sei",
+    "injective"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v6.18.0",
+   "commit": "67bf309d4351eff4f90c239d6a494f7c2607ba03",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "viem",
+   "name": "viem",
+   "repo": "wevm/viem",
+   "native": false,
+   "chains": [
+    "ethereum",
+    "polygon",
+    "arbitrum",
+    "optimism",
+    "scroll"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "viem@3.0.0-next.0",
+   "commit": "a83d3d1b31371c24501612dbe87222897dfbd0f2",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "solana-web3",
+   "name": "@solana/web3.js",
+   "repo": "anza-xyz/solana-web3.js",
+   "native": true,
+   "chains": [
+    "solana"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v8.7.0",
+   "commit": "a2b4711f293156f3acd5099095d2d44b6d0b372f",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "algosdk",
+   "name": "algosdk",
+   "repo": "algorand/js-algorand-sdk",
+   "native": true,
+   "chains": [
+    "algorand"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "falcon"
+   ],
+   "evidence": [
+    {
+     "path": "package-lock.json",
+     "scheme": "falcon",
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/package-lock.json"
+    },
+    {
+     "path": "package.json",
+     "scheme": "falcon",
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/package.json"
+    },
+    {
+     "path": "tests/12.PQ.ts",
+     "scheme": "falcon",
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/12.PQ.ts"
+    },
+    {
+     "path": "tests/cucumber/browser/test.js",
+     "scheme": "falcon",
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/cucumber/browser/test.js"
+    },
+    {
+     "path": "tests/cucumber/steps/steps.js",
+     "scheme": "falcon",
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/cucumber/steps/steps.js"
+    },
+    {
+     "path": "tests/pq_test_data/lsig_address_kat.json",
+     "scheme": "falcon",
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/pq_test_data/lsig_address_kat.json"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v3.9.0",
+   "commit": "520edb94090da95b3139373427090f0666b9a454",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "polkadot.js",
+   "name": "polkadot.js",
+   "repo": "polkadot-js/api",
+   "native": true,
+   "chains": [
+    "polkadot"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v17.0.1",
+   "commit": "d38445f65682162db54e5de4d09676c2c6b9f2d5",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "cosmjs",
+   "name": "CosmJS",
+   "repo": "cosmos/cosmjs",
+   "native": true,
+   "chains": [
+    "cosmos",
+    "celestia",
+    "sei",
+    "injective"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v0.39.0",
+   "commit": "ec55c660ad18cca4dec8d7ab637cce9c6b5588f7",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "aptos-sdk",
+   "name": "Aptos TS SDK",
+   "repo": "aptos-labs/aptos-ts-sdk",
+   "native": true,
+   "chains": [
+    "aptos"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "slhdsa",
+    "slh-dsa",
+    "slh_dsa"
+   ],
+   "evidence": [
+    {
+     "path": "examples/typescript/post_quantum_multikey_to_multisig.ts",
+     "scheme": "slhdsa",
+     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/post_quantum_multikey_to_multisig.ts"
+    },
+    {
+     "path": "examples/typescript/post_quantum_transactions.ts",
+     "scheme": "slhdsa",
+     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/post_quantum_transactions.ts"
+    },
+    {
+     "path": "examples/typescript/rotate_post_quantum_multikey.ts",
+     "scheme": "slhdsa",
+     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/rotate_post_quantum_multikey.ts"
+    },
+    {
+     "path": "examples/typescript/post_quantum_multisig.ts",
+     "scheme": "slhdsa",
+     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/post_quantum_multisig.ts"
+    },
+    {
+     "path": "examples/typescript/post_quantum_multikey_size_limit.ts",
+     "scheme": "slhdsa",
+     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/post_quantum_multikey_size_limit.ts"
+    },
+    {
+     "path": "examples/typescript/post_quantum_five_of_nine.ts",
+     "scheme": "slh-dsa",
+     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/post_quantum_five_of_nine.ts"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "ts-sdk-v8.0.2",
+   "commit": "22f34ddd74e111af1efb2e8bb8ae592883990cbb",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "sui-sdk",
+   "name": "Sui TS SDK",
+   "repo": "MystenLabs/ts-sdks",
+   "native": true,
+   "chains": [
+    "sui"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "@mysten/deepbook-v3@1.3.0",
+   "commit": "952adb2b62cd5d9cb18c963257bb365ffe0dbbba",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "xrpl.js",
+   "name": "xrpl.js",
+   "repo": "XRPLF/xrpl.js",
+   "native": true,
+   "chains": [
+    "xrpl"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "ripple-address-codec@6.0.0",
+   "commit": "c23bb229a838ba904f08271cdda59999b905ad03",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "stellar-sdk",
+   "name": "Stellar SDK",
+   "repo": "stellar/js-stellar-sdk",
+   "native": true,
+   "chains": [
+    "stellar"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "ml-dsa",
+    "mldsa"
+   ],
+   "evidence": [
+    {
+     "path": "xdr/xdr.json",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/stellar/js-stellar-sdk/blob/c5707a80284619de8553501dd5f9b4407fecbb8b/xdr/xdr.json"
+    },
+    {
+     "path": "src/xdr/generated/contract-cost-type.ts",
+     "scheme": "mldsa",
+     "url": "https://github.com/stellar/js-stellar-sdk/blob/c5707a80284619de8553501dd5f9b4407fecbb8b/src/xdr/generated/contract-cost-type.ts"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v17.5.0",
+   "commit": "c5707a80284619de8553501dd5f9b4407fecbb8b",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "near-api-js",
+   "name": "near-api-js",
+   "repo": "near/near-api-js",
+   "native": true,
+   "chains": [
+    "near"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "@near-js/biometric-ed25519@2.5.0",
+   "commit": "65a303ff2e4363ca18df956a84d4f0c1339969bd",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "cardano-sl",
+   "name": "Cardano Serialization",
+   "repo": "Emurgo/cardano-serialization-lib",
+   "native": false,
+   "chains": [
+    "cardano"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "17.0.0",
+   "commit": "ea489e8f1d4984daf599b66eb1b1ed759f703382",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "tronweb",
+   "name": "TronWeb",
+   "repo": "tronprotocol/tronweb",
+   "native": true,
+   "chains": [
+    "tron"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v6.5.2",
+   "commit": "8719f74529669e2c1ab855bdeb6ecbf8e80c9ef9",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "bitcoinjs",
+   "name": "bitcoinjs-lib",
+   "repo": "bitcoinjs/bitcoinjs-lib",
+   "native": false,
+   "chains": [
+    "bitcoin",
+    "litecoin",
+    "dogecoin",
+    "bch"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v7.0.5",
+   "commit": "b1b8e77b0093ee46197f82cb538d006b885b60ce",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "qcore.js",
+   "name": "QCore.js",
+   "repo": "Quantova/QCore.js",
+   "native": true,
+   "chains": [
+    "quantova"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "ml-dsa"
+   ],
+   "evidence": [
+    {
+     "path": "package.json",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/Quantova/QCore.js/blob/43498626013ed6ddcff64151cc733f242fe94e9b/package.json"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v0.11.18",
+   "commit": "43498626013ed6ddcff64151cc733f242fe94e9b",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "qcore.rs",
+   "name": "QCore.rs",
+   "repo": "Quantova/QCore.rs",
+   "native": true,
+   "chains": [
+    "quantova"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "ml-dsa",
+    "ml_dsa"
+   ],
+   "evidence": [
+    {
+     "path": "Cargo.toml",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/Cargo.toml"
+    },
+    {
+     "path": "tests/client_fee_cap.rs",
+     "scheme": "ml_dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/client_fee_cap.rs"
+    },
+    {
+     "path": "tests/vectors.json",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/vectors.json"
+    },
+    {
+     "path": "tests/qcore_js.rs",
+     "scheme": "ml_dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/qcore_js.rs"
+    },
+    {
+     "path": "tests/conformance.rs",
+     "scheme": "ml_dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/conformance.rs"
+    },
+    {
+     "path": "src/lib.rs",
+     "scheme": "ml_dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/src/lib.rs"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v0.11.18",
+   "commit": "6c1f92f14ff8a48d3740fd6b3f68926a68002261",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "qcore.py",
+   "name": "QCore.py",
+   "repo": "Quantova/QCore.py",
+   "native": true,
+   "chains": [
+    "quantova"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "ml-dsa"
+   ],
+   "evidence": [
+    {
+     "path": "pyproject.toml",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/Quantova/QCore.py/blob/eb16a4ed99ffa7cdef3341535177a1104dfa2d97/pyproject.toml"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v0.11.16",
+   "commit": "eb16a4ed99ffa7cdef3341535177a1104dfa2d97",
+   "verdict": "amber",
+   "ceiling": 0.8
+  }
+ ]
+}
