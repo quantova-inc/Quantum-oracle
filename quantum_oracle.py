@@ -44,6 +44,7 @@ import quantum_bridges as BR
 import quantum_params as PAR
 import quantum_verify as VER
 import quantum_network as NET
+import quantum_firstblock as FB
 
 OUT = os.environ.get("QO_OUT", "quantum.json")
 
@@ -114,6 +115,18 @@ def layer_of(path, repo=None):
         return "accounts"
     return None
 
+
+# What a signing kit can do is a ceiling on the account layers, because a
+# lattice signature nobody can produce protects nobody. It is a ceiling and not
+# an eraser. These rungs are read off the published ladder rather than arrived
+# at by arithmetic on a rung number, which is what produced a cap of zero and
+# read merged running code as no code at all.
+#   4  merged and running, which is what the chain itself did
+#   5  available on mainnet to those who choose it, which needs a kit
+#   6  every participant covered, which needs it to be the default
+SDK_RUNG_NONE = 4
+SDK_RUNG_PARTIAL = 5
+SDK_RUNG_UNREAD = 4
 
 HASHES_SEEN = {}
 EXPOSURE_SEEN = {}
@@ -241,6 +254,7 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
                 "repo": repo, "commit": sha, "origin": origin or "node",
                 "serves": sorted(allowed) if allowed else ([lid] if lid else []),
                 "blob": RC.blob_hash(body or ""),
+                "empty_ok": RC.real_empty(full, body),
                 "url": R.permalink(repo, sha, rel, top2.get("line")),
             })
             continue
@@ -252,6 +266,7 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
                 "classical": [l["scheme"] for l in legacy],
                 "repo": repo, "commit": sha, "origin": origin or "node",
                 "blob": RC.blob_hash(body or ""),
+                "empty_ok": RC.real_empty(full, body),
                 "url": R.permalink(repo, sha, rel, legacy[0].get("line")),
             })
             continue
@@ -283,6 +298,7 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
             # invented. Without it a receipt cannot be checked and is worth
             # nothing, which is the whole purpose of carrying one.
             "blob": RC.blob_hash(body or ""),
+            "empty_ok": RC.real_empty(full, body),
             "url": R.permalink(repo, sha, rel, top.get("line")),
         })
     return kept, rejected, root
@@ -433,6 +449,12 @@ def scan(cid, verbose=True):
         "repo_url": "https://github.com/" + cfg.get("repo", ""),
         "genesis": g[0] if g else None,
         "age_days": None,
+        # The launch day is an announcement. The first block is where the
+        # record starts, and the record is the part a quantum machine would be
+        # able to reach back through, so both are carried and neither is
+        # allowed to stand in for the other.
+        "first_block": None, "first_block_at": None, "first_block_why": None,
+        "first_block_days": None,
         "node_lang": base.get("node"), "contract_lang": base.get("contract"),
         "settles": base.get("settles"),
         "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -504,6 +526,18 @@ def scan(cid, verbose=True):
         sha = pr.get("commit")
         rec["build_pinned"] = bool(sha)
 
+    # The chain's own record of when it started. Asked of the chain rather
+    # than taken from a launch announcement, and held for a month because a
+    # block that has already happened never happens differently.
+    try:
+        fb = FB.one(cid)
+        rec["first_block_at"] = fb.get("date")
+        rec["first_block"] = fb.get("block")
+        rec["first_block_why"] = fb.get("why")
+    except Exception as e:
+        rec["first_block_why"] = ("the first block could not be read, %s"
+                                  % str(e)[:60])
+
     # a brief outage is not a change in the network
     rec, carried = MEM.carry(_MEM, cid, rec)
 
@@ -526,11 +560,53 @@ def scan(cid, verbose=True):
                         "newest published tag %s, the network does not say "
                         "which build it runs" % newest[0])
                     rec["build_pinned"] = False
+                else:
+                    # A project that has published no release at all leaves
+                    # nothing to resolve and nothing to fall back to, and three
+                    # networks here read as having no code for that reason
+                    # alone. The branch the project publishes its work on is
+                    # read instead, marked unpinned like any unresolved build.
+                    branch = R.default_head(repo)
+                    if branch:
+                        resolved, how = branch[1], (
+                            "the head of branch %s, the project has published "
+                            "no release and the network does not say which "
+                            "build it runs" % branch[0])
+                        rec["build_pinned"] = False
             if resolved:
+                try:
+                    d, head, paths = R.tree(repo, resolved)
+                except Exception:
+                    # The commit a node names is sometimes in no public
+                    # repository at all, because whoever runs that node built
+                    # from a fork or from a tree they never pushed. Four of the
+                    # networks on this board name such a commit, and every one
+                    # of them was read as having no code whatever, which is a
+                    # statement about the operator's build server rather than
+                    # about the chain. The version is read instead and the
+                    # chain is marked unpinned, which caps every layer below
+                    # mainnet and says plainly which commit went missing.
+                    alt, althow = None, None
+                    if rec["version"]:
+                        alt, althow = R.resolve(repo, version=rec["version"],
+                                                commit=None)
+                    if not alt:
+                        newest = R.newest_tag(repo)
+                        if newest:
+                            alt = newest[1]
+                            althow = "newest published tag %s" % newest[0]
+                    if not alt or alt == resolved:
+                        raise
+                    rec["unpublished_commit"] = resolved
+                    resolved, how = alt, (
+                        "%s, because the commit the network named, %s, is in "
+                        "no public repository"
+                        % (althow, rec["unpublished_commit"][:12]))
+                    rec["build_pinned"] = False
+                    d, head, paths = R.tree(repo, resolved)
                 rec["running_commit"] = resolved
                 rec["resolved_by"] = how
                 rec["commit_url"] = R.permalink(repo, resolved)
-                d, head, paths = R.tree(repo, resolved)
                 priv, note = ACC.is_private(paths)
                 if priv:
                     rec["source_private"] = True
@@ -603,8 +679,8 @@ def scan(cid, verbose=True):
             # until somebody reads it.
             for lid in ("accounts", "recovery"):
                 st = stages.get(lid)
-                if st and st.get("stage", 0) > 3:
-                    st["stage"] = 3
+                if st and st.get("stage", 0) > SDK_RUNG_UNREAD:
+                    st["stage"] = SDK_RUNG_UNREAD
                     st["capped_by_unknown_sdk"] = True
             # unknown is not the same as unrestricted. The account layers are
             # marked so a reader sees the gap rather than a figure built on it.
@@ -618,11 +694,18 @@ def scan(cid, verbose=True):
                 if not st:
                     continue
                 before = st.get("stage", 0)
-                # round() is not a ceiling. Four times eight tenths gave
-                # three and five gave four, so a cap of eighty percent was
-                # sometimes a cap of sixty.
-                import math as _m
-                st["stage"] = int(_m.floor(before * ceiling))
+                # A ceiling caps a rung. It does not delete the work.
+                # Multiplying the rung by the ceiling meant a kit that signs
+                # classically, a ceiling of zero, took the rung down to zero
+                # with it, and the layer then read as a layer where no post
+                # quantum work was found at all. Ethereum carries four such
+                # findings on its account layer and Dash nine, every one of
+                # them merged and in the running build, and all of them were
+                # being erased by the state of somebody's wallet library. What
+                # a classical kit actually means is that the work cannot be
+                # reached, so the rung stops below reachable and says so.
+                st["stage"] = min(before, SDK_RUNG_NONE if ceiling <= 0
+                                  else SDK_RUNG_PARTIAL)
                 st["capped_by_sdk"] = True
                 st["stage_before_sdk"] = before
     # the hash layer is decided by length, not by how many files mention one
@@ -772,12 +855,37 @@ def sovereignty_pass(rows):
 PUBLISH_EVERY = float(os.environ.get("QO_PUBLISH_EVERY", "60"))
 
 
+def previous():
+    """The index as it was left by the last pass, read once.
+
+    A pass takes an hour and a half and publishes what it has every minute, so
+    for most of that time the board held only the chains read so far and every
+    chain still to come had vanished from it. A reader watching the board saw
+    networks disappear and come back. What the last pass read is still the last
+    thing anybody read of those networks, so it is carried until this pass
+    reaches them, marked with the hour it was read so nobody mistakes it for a
+    reading taken now.
+    """
+    try:
+        with io.open(OUT, encoding="utf-8") as fh:
+            was = json.load(fh)
+    except Exception:
+        return {}
+    out = {}
+    for r in was.get("by") or []:
+        if isinstance(r, dict) and r.get("chain"):
+            r["carried"] = True
+            out[r["chain"]] = r
+    return out
+
+
 def main(argv):
     names = CH.ordered()
     want = [a for a in argv if a in names] or names
     rows = []
     t0 = time.time()
     last = 0.0
+    prev = previous()
     for cid in want:
         try:
             rec = scan(cid)
@@ -789,11 +897,15 @@ def main(argv):
         # cannot zero a score on a record this pass is still working with.
         if rows and time.time() - last > PUBLISH_EVERY:
             try:
-                publish(copy.deepcopy(rows), t0, len(want), quiet=True)
+                publish(copy.deepcopy(rows), t0, len(want),
+                        quiet=True, prev=prev)
                 last = time.time()
             except Exception as e:
                 print("partial publish failed, %s" % str(e)[:90])
-    publish(rows, t0, len(want))
+    # The last write carries the previous pass too, because a network that
+    # threw an error this pass should hold its last reading rather than drop
+    # off the board altogether.
+    publish(rows, t0, len(want), prev=prev)
     return 0
 
 
@@ -831,14 +943,27 @@ def crosscheck(rec):
     return rec
 
 
-def publish(rows, t0, expected, quiet=False):
+def publish(rows, t0, expected, quiet=False, prev=None):
     """Everything read so far, gated and written where the site serves it."""
     import datetime
+    fresh = len(rows)
+    # Whatever this pass has not reached yet, as the last pass left it. A board
+    # that drops a network while it is being re read is a board that is wrong
+    # about that network for an hour.
+    if prev:
+        got = set(r.get("chain") for r in rows)
+        rows = rows + [prev[c] for c in prev if c not in got]
     today = datetime.date.today()
     for r in rows:
         if r.get("genesis"):
             try:
                 r["age_days"] = (today - datetime.date.fromisoformat(r["genesis"])).days
+            except Exception:
+                pass
+        if r.get("first_block_at"):
+            try:
+                r["first_block_days"] = (
+                    today - datetime.date.fromisoformat(r["first_block_at"])).days
             except Exception:
                 pass
     # The coverage figure had a module, a band and a mark, and no caller.
@@ -869,8 +994,11 @@ def publish(rows, t0, expected, quiet=False):
            # A reader has to be able to tell a board that is still being read
            # from a finished one, so a pass that has not reached every network
            # says so and says how many it is still working through.
-           "reading": len(rows) < expected,
-           "read_so_far": len(rows),
+           "reading": fresh < expected,
+           "read_so_far": fresh,
+           # how many of the rows below were read by an earlier pass and are
+           # being carried until this one reaches them
+           "carried": len([r for r in rows if r.get("carried")]),
            "networks_expected": expected,
            "model": {"layers": QL.LAYERS, "stages": QL.STAGES,
                      "tiers": TIER.TIERS, "weight_total": QL.TOTAL_WEIGHT,

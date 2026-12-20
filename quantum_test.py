@@ -309,6 +309,14 @@ def test_gates():
           G.check(dict(good, evidence=[dict(
               good["evidence"][0],
               blob="e69de29bb2d1d6434b8b29ae775ad8c2e48c5391")]))[0], False)
+    # An empty file hashes to the very same thing and its receipt verifies, so
+    # the reader marks which of the two it found and only the unmarked one is
+    # refused. Six genuinely empty files across four networks were being read
+    # as a failure of this reader.
+    check("a file confirmed empty on disk carries a real receipt",
+          G.check(dict(good, evidence=[dict(
+              good["evidence"][0], empty_ok=True,
+              blob="e69de29bb2d1d6434b8b29ae775ad8c2e48c5391")]))[0], True)
     check("evidence naming no commit resolves nowhere",
           G.check(dict(good, evidence=[{"blob": "b" * 40, "url": "u",
                                         "schemes": ["ml-dsa"],
@@ -437,7 +445,11 @@ def test_endpoints():
     import quantum_live as LIVE
 
     reg = set(CH.CHAINS)
-    cov = RPC.covered()
+    # A network carrying its own probe is asked on that, and this counted only
+    # the shared address book. Quantova is read on its own node and read as
+    # unaskable here because of where its address is written down.
+    import quantum_network as NET
+    cov = RPC.covered() | set(NET.ENDPOINTS)
     silent = sorted(reg - cov)
     check("every network can be asked or is named as unanswerable",
           [c for c in silent if c not in RPC.NO_ENDPOINT], [],

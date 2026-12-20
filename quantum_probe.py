@@ -1,3 +1,24 @@
+# -*- coding: utf-8 -*-
+"""Asking several independent operators the same question and comparing answers.
+
+A reading taken from one endpoint is a reading taken on trust. The operator
+may be behind, may be serving a cached answer, may be running a patched build
+of its own, and nothing in the answer says so. An index that a bank cites
+cannot rest on one provider's word about what a network is running.
+
+So every network is asked through operators that do not share infrastructure,
+and the answers are compared. Where they agree the reading is firm and says so.
+Where they disagree the disagreement is published rather than resolved by
+picking a favourite, because a split between operators is a finding about the
+network and not noise to be smoothed away.
+
+A reading carries how many operators answered, how many agreed, and what each
+one said, so a reader who trusts one provider over another can take the figure
+apart and reach their own view.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
 import concurrent.futures as fut
 import json, re, urllib.request
 
@@ -32,6 +53,9 @@ def rest(url):
     return _fetch(url)
 
 
+# Operators chosen so that no two in a row sit on the same infrastructure. A
+# foundation endpoint, a public aggregator and an independent provider is three
+# different ways to be wrong, which is the point of asking all three.
 PROBES = {
     "ethereum": [
         ("publicnode", lambda: rpc("https://ethereum-rpc.publicnode.com", "web3_clientVersion")),
@@ -80,13 +104,21 @@ PROBES = {
         ("blastapi", lambda: rpc("https://sui-mainnet.public.blastapi.io", "suix_getLatestSuiSystemState")),
     ],
     "bitcoin": [
+        # Bitcoin publishes no version over a public interface, so the network
+        # is read through a survey of reachable nodes instead. That is a better
+        # reading than one node would give, because it carries the spread of
+        # builds the network is actually made of.
         ("bitnodes survey", lambda: rest("https://bitnodes.io/api/v1/snapshots/latest/?field=total_nodes")),
     ],
 }
 
 
 def ask_all(cid, pick):
-    """Every operator for one network, asked at once and compared."""
+    """Every operator for one network, asked at once and compared.
+
+    pick is the reader that turns one operator's answer into a version and a
+    commit, so this function stays free of the shape each network replies in.
+    """
     probes = PROBES.get(cid, [])
     out = {"asked": len(probes), "answered": 0, "readings": [],
            "agree": None, "version": None, "commit": None, "split": False}
@@ -125,6 +157,11 @@ def ask_all(cid, pick):
     return out
 
 
+# A proxy will answer with a version its own operator made up. One of the
+# Ethereum endpoints read during this build answered Geth v10.0.0, a release
+# that has never existed, while the honest endpoint beside it answered v1.17.11.
+# An index that carried the first would be publishing a fiction, so a version is
+# believed only where the repository it claims to come from has released it.
 def released(tags, ver):
     """Whether a version the operator claimed is one the project ever tagged."""
     if not ver or not tags:
@@ -143,11 +180,15 @@ def released(tags, ver):
 
 
 def winnow(reading, tags):
-    """Drop the operators whose version the project never released."""
+    """Drop the operators whose version the project never released.
+
+    What is dropped is kept in the record, because an operator that invents a
+    version is a fact worth publishing about that operator.
+    """
     if not tags:
         reading["tag_check"] = "no tags read, nothing verified"
         return reading
-    kept, thrown = [], []
+    kept, thrown, partial = [], [], []
     for r in reading.get("readings", []):
         if not r.get("ok") or not r.get("version"):
             kept.append(r)
@@ -156,12 +197,25 @@ def winnow(reading, tags):
         r["version_released"] = ok
         if ok is False:
             r["discarded"] = "the project never released this version"
-            thrown.append(r)
+            # A commit stands on its own. It is checked against the refs the
+            # project publishes rather than against a version string, so
+            # throwing it away alongside a version read a network that had
+            # handed over its exact build as a network running nothing.
+            # Immutable names the commit of the very tag it runs and spent
+            # every pass withheld for it.
+            if r.get("commit"):
+                r["claimed_version"] = r["version"]
+                r["version"] = None
+                partial.append(r)
+                kept.append(r)
+            else:
+                thrown.append(r)
         else:
             kept.append(r)
     reading["discarded"] = [
-        {"operator": r["operator"], "claimed": r["version"],
-         "why": r["discarded"]} for r in thrown]
+        {"operator": r["operator"],
+         "claimed": r.get("claimed_version") or r["version"],
+         "why": r["discarded"]} for r in thrown + partial]
     seen = {}
     for r in kept:
         if r.get("ok") and (r.get("version") or r.get("commit")):
@@ -185,6 +239,11 @@ def winnow(reading, tags):
     return reading
 
 
+# A network with one client has one build. A network with five has five, and
+# the quantum position of the whole is whatever its clients hold between them
+# weighted by the share of the network each one carries. Reading Ethereum
+# against go-ethereum alone was wrong, because the endpoint answering may be
+# any of them and the schemes each client ships are not the same.
 CLIENTS = {
     "ethereum": {
         "geth": "ethereum/go-ethereum",
@@ -199,7 +258,14 @@ CLIENTS = {
 
 
 def client_of(cid, raw):
-    """Which implementation answered, out of the string it answered with."""
+    """Which implementation answered, out of the string it answered with.
+
+    The name comes before the version in every client this index reads, so it
+    is taken from the front of the answer and matched against the clients the
+    network is known to have. An answer naming none of them is recorded as
+    unknown rather than guessed at, because guessing here would put a scheme
+    from one codebase against a build from another.
+    """
     table = CLIENTS.get(cid)
     if not table:
         return None, None

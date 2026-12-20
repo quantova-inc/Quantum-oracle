@@ -1,92 +1,14 @@
 {
- "written": "2026-12-20T04:19:13Z",
+ "written": "2026-12-20T13:41:49Z",
+ "took_seconds": 274.3,
  "kits": [
   {
-   "id": "web3.js",
-   "name": "Web3.js",
-   "repo": "web3/web3.js",
-   "native": false,
-   "chains": [
-    "ethereum",
-    "etc",
-    "polygon",
-    "arbitrum",
-    "optimism",
-    "scroll",
-    "avalanche",
-    "vechain",
-    "tron",
-    "hedera"
-   ],
-   "pq": false,
-   "classical": true,
-   "schemes": [],
-   "evidence": [],
-   "read": true,
-   "why": "signs with classical cryptography only",
-   "version": "v4.16.0",
-   "commit": "aa197b8f7914ff336423c4081459c9bf7867c4b3",
-   "verdict": "red",
-   "ceiling": 0.0
-  },
-  {
-   "id": "ethers.js",
-   "name": "ethers.js",
-   "repo": "ethers-io/ethers.js",
-   "native": false,
-   "chains": [
-    "ethereum",
-    "etc",
-    "polygon",
-    "arbitrum",
-    "optimism",
-    "scroll",
-    "avalanche",
-    "zksync",
-    "sei",
-    "injective"
-   ],
-   "pq": false,
-   "classical": true,
-   "schemes": [],
-   "evidence": [],
-   "read": true,
-   "why": "signs with classical cryptography only",
-   "version": "v6.18.0",
-   "commit": "67bf309d4351eff4f90c239d6a494f7c2607ba03",
-   "verdict": "red",
-   "ceiling": 0.0
-  },
-  {
-   "id": "viem",
-   "name": "viem",
-   "repo": "wevm/viem",
-   "native": false,
-   "chains": [
-    "ethereum",
-    "polygon",
-    "arbitrum",
-    "optimism",
-    "scroll"
-   ],
-   "pq": false,
-   "classical": true,
-   "schemes": [],
-   "evidence": [],
-   "read": true,
-   "why": "signs with classical cryptography only",
-   "version": "viem@3.0.0-next.0",
-   "commit": "a83d3d1b31371c24501612dbe87222897dfbd0f2",
-   "verdict": "red",
-   "ceiling": 0.0
-  },
-  {
-   "id": "solana-web3",
-   "name": "@solana/web3.js",
-   "repo": "anza-xyz/solana-web3.js",
+   "id": "aleo-sdk",
+   "name": "Provable SDK",
+   "repo": "ProvableHQ/sdk",
    "native": true,
    "chains": [
-    "solana"
+    "aleo"
    ],
    "pq": false,
    "classical": true,
@@ -94,8 +16,8 @@
    "evidence": [],
    "read": true,
    "why": "signs with classical cryptography only",
-   "version": "v8.7.0",
-   "commit": "a2b4711f293156f3acd5099095d2d44b6d0b372f",
+   "version": "v0.13.2",
+   "commit": "ee0fb9fc180563fde42d6aa2f29efc8348bb910c",
    "verdict": "red",
    "ceiling": 0.0
   },
@@ -124,24 +46,24 @@
      "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/package.json"
     },
     {
-     "path": "tests/12.PQ.ts",
+     "path": "src/main.ts",
      "scheme": "falcon",
-     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/12.PQ.ts"
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/src/main.ts"
     },
     {
-     "path": "tests/cucumber/browser/test.js",
+     "path": "src/falcon-signer.ts",
      "scheme": "falcon",
-     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/cucumber/browser/test.js"
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/src/falcon-signer.ts"
     },
     {
-     "path": "tests/cucumber/steps/steps.js",
+     "path": "src/stateproof.ts",
      "scheme": "falcon",
-     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/cucumber/steps/steps.js"
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/src/stateproof.ts"
     },
     {
-     "path": "tests/pq_test_data/lsig_address_kat.json",
+     "path": "src/pq-signer.ts",
      "scheme": "falcon",
-     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/pq_test_data/lsig_address_kat.json"
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/src/pq-signer.ts"
     }
    ],
    "read": true,
@@ -152,178 +74,56 @@
    "ceiling": 0.8
   },
   {
-   "id": "polkadot.js",
-   "name": "polkadot.js",
-   "repo": "polkadot-js/api",
-   "native": true,
-   "chains": [
-    "polkadot"
-   ],
-   "pq": false,
-   "classical": true,
-   "schemes": [],
-   "evidence": [],
-   "read": true,
-   "why": "signs with classical cryptography only",
-   "version": "v17.0.1",
-   "commit": "d38445f65682162db54e5de4d09676c2c6b9f2d5",
-   "verdict": "red",
-   "ceiling": 0.0
-  },
-  {
-   "id": "cosmjs",
-   "name": "CosmJS",
-   "repo": "cosmos/cosmjs",
-   "native": true,
-   "chains": [
-    "cosmos",
-    "celestia",
-    "sei",
-    "injective"
-   ],
-   "pq": false,
-   "classical": true,
-   "schemes": [],
-   "evidence": [],
-   "read": true,
-   "why": "signs with classical cryptography only",
-   "version": "v0.39.0",
-   "commit": "ec55c660ad18cca4dec8d7ab637cce9c6b5588f7",
-   "verdict": "red",
-   "ceiling": 0.0
-  },
-  {
    "id": "aptos-sdk",
    "name": "Aptos TS SDK",
    "repo": "aptos-labs/aptos-ts-sdk",
    "native": true,
    "chains": [
-    "aptos"
+    "aptos",
+    "movement"
    ],
    "pq": true,
    "classical": true,
    "schemes": [
-    "slhdsa",
     "slh-dsa",
-    "slh_dsa"
+    "slhdsa"
    ],
    "evidence": [
     {
-     "path": "examples/typescript/post_quantum_multikey_to_multisig.ts",
-     "scheme": "slhdsa",
-     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/post_quantum_multikey_to_multisig.ts"
-    },
-    {
-     "path": "examples/typescript/post_quantum_transactions.ts",
-     "scheme": "slhdsa",
-     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/post_quantum_transactions.ts"
-    },
-    {
-     "path": "examples/typescript/rotate_post_quantum_multikey.ts",
-     "scheme": "slhdsa",
-     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/rotate_post_quantum_multikey.ts"
-    },
-    {
-     "path": "examples/typescript/post_quantum_multisig.ts",
-     "scheme": "slhdsa",
-     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/post_quantum_multisig.ts"
-    },
-    {
-     "path": "examples/typescript/post_quantum_multikey_size_limit.ts",
-     "scheme": "slhdsa",
-     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/post_quantum_multikey_size_limit.ts"
-    },
-    {
-     "path": "examples/typescript/post_quantum_five_of_nine.ts",
+     "path": "src/types/types.ts",
      "scheme": "slh-dsa",
-     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/22f34ddd74e111af1efb2e8bb8ae592883990cbb/examples/typescript/post_quantum_five_of_nine.ts"
-    }
-   ],
-   "read": true,
-   "why": "signs post quantum",
-   "version": "ts-sdk-v8.0.2",
-   "commit": "22f34ddd74e111af1efb2e8bb8ae592883990cbb",
-   "verdict": "amber",
-   "ceiling": 0.8
-  },
-  {
-   "id": "sui-sdk",
-   "name": "Sui TS SDK",
-   "repo": "MystenLabs/ts-sdks",
-   "native": true,
-   "chains": [
-    "sui"
-   ],
-   "pq": false,
-   "classical": true,
-   "schemes": [],
-   "evidence": [],
-   "read": true,
-   "why": "signs with classical cryptography only",
-   "version": "@mysten/deepbook-v3@1.3.0",
-   "commit": "952adb2b62cd5d9cb18c963257bb365ffe0dbbba",
-   "verdict": "red",
-   "ceiling": 0.0
-  },
-  {
-   "id": "xrpl.js",
-   "name": "xrpl.js",
-   "repo": "XRPLF/xrpl.js",
-   "native": true,
-   "chains": [
-    "xrpl"
-   ],
-   "pq": false,
-   "classical": true,
-   "schemes": [],
-   "evidence": [],
-   "read": true,
-   "why": "signs with classical cryptography only",
-   "version": "ripple-address-codec@6.0.0",
-   "commit": "c23bb229a838ba904f08271cdda59999b905ad03",
-   "verdict": "red",
-   "ceiling": 0.0
-  },
-  {
-   "id": "stellar-sdk",
-   "name": "Stellar SDK",
-   "repo": "stellar/js-stellar-sdk",
-   "native": true,
-   "chains": [
-    "stellar"
-   ],
-   "pq": true,
-   "classical": true,
-   "schemes": [
-    "ml-dsa",
-    "mldsa"
-   ],
-   "evidence": [
-    {
-     "path": "xdr/xdr.json",
-     "scheme": "ml-dsa",
-     "url": "https://github.com/stellar/js-stellar-sdk/blob/c5707a80284619de8553501dd5f9b4407fecbb8b/xdr/xdr.json"
+     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/f5912ee4901470bc1e22c28c8948e205a981e16b/src/types/types.ts"
     },
     {
-     "path": "src/xdr/generated/contract-cost-type.ts",
-     "scheme": "mldsa",
-     "url": "https://github.com/stellar/js-stellar-sdk/blob/c5707a80284619de8553501dd5f9b4407fecbb8b/src/xdr/generated/contract-cost-type.ts"
+     "path": "tests/unit/types-guards.test.ts",
+     "scheme": "slhdsa",
+     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/f5912ee4901470bc1e22c28c8948e205a981e16b/tests/unit/types-guards.test.ts"
+    },
+    {
+     "path": "tests/unit/transactionFormatSpec.test.ts",
+     "scheme": "slhdsa",
+     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/f5912ee4901470bc1e22c28c8948e205a981e16b/tests/unit/transactionFormatSpec.test.ts"
     }
    ],
    "read": true,
    "why": "signs post quantum",
-   "version": "v17.5.0",
-   "commit": "c5707a80284619de8553501dd5f9b4407fecbb8b",
+   "version": "v7.3.0",
+   "commit": "f5912ee4901470bc1e22c28c8948e205a981e16b",
    "verdict": "amber",
    "ceiling": 0.8
   },
   {
-   "id": "near-api-js",
-   "name": "near-api-js",
-   "repo": "near/near-api-js",
-   "native": true,
+   "id": "bitcoinjs",
+   "name": "bitcoinjs-lib",
+   "repo": "bitcoinjs/bitcoinjs-lib",
+   "native": false,
    "chains": [
-    "near"
+    "bitcoin",
+    "litecoin",
+    "dogecoin",
+    "bch",
+    "dash",
+    "qtum"
    ],
    "pq": false,
    "classical": true,
@@ -331,8 +131,8 @@
    "evidence": [],
    "read": true,
    "why": "signs with classical cryptography only",
-   "version": "@near-js/biometric-ed25519@2.5.0",
-   "commit": "65a303ff2e4363ca18df956a84d4f0c1339969bd",
+   "version": "v7.0.5",
+   "commit": "b1b8e77b0093ee46197f82cb538d006b885b60ce",
    "verdict": "red",
    "ceiling": 0.0
   },
@@ -356,12 +156,12 @@
    "ceiling": 0.0
   },
   {
-   "id": "tronweb",
-   "name": "TronWeb",
-   "repo": "tronprotocol/tronweb",
+   "id": "chia-wallet-sdk",
+   "name": "Chia Wallet SDK",
+   "repo": "xch-dev/chia-wallet-sdk",
    "native": true,
    "chains": [
-    "tron"
+    "chia"
    ],
    "pq": false,
    "classical": true,
@@ -369,21 +169,18 @@
    "evidence": [],
    "read": true,
    "why": "signs with classical cryptography only",
-   "version": "v6.5.2",
-   "commit": "8719f74529669e2c1ab855bdeb6ecbf8e80c9ef9",
+   "version": "0.39.0",
+   "commit": "ecb279aff13901cf3807305917eec12f5ce00488",
    "verdict": "red",
    "ceiling": 0.0
   },
   {
-   "id": "bitcoinjs",
-   "name": "bitcoinjs-lib",
-   "repo": "bitcoinjs/bitcoinjs-lib",
-   "native": false,
+   "id": "ckb-sdk-js",
+   "name": "CKB SDK",
+   "repo": "nervosnetwork/ckb-sdk-js",
+   "native": true,
    "chains": [
-    "bitcoin",
-    "litecoin",
-    "dogecoin",
-    "bch"
+    "nervos"
    ],
    "pq": false,
    "classical": true,
@@ -391,8 +188,474 @@
    "evidence": [],
    "read": true,
    "why": "signs with classical cryptography only",
-   "version": "v7.0.5",
-   "commit": "b1b8e77b0093ee46197f82cb538d006b885b60ce",
+   "version": "v0.109.5",
+   "commit": "a8f61f5d6f8aa2402501e45bd277dff55da2cbbf",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "cosmjs",
+   "name": "CosmJS",
+   "repo": "cosmos/cosmjs",
+   "native": true,
+   "chains": [
+    "cosmos",
+    "celestia",
+    "sei",
+    "injective",
+    "osmosis",
+    "dymension",
+    "kava"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v0.39.0",
+   "commit": "ec55c660ad18cca4dec8d7ab637cce9c6b5588f7",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "cosmpy",
+   "name": "CosmPy",
+   "repo": "fetchai/cosmpy",
+   "native": false,
+   "chains": [
+    "cosmos",
+    "celestia",
+    "sei",
+    "injective",
+    "osmosis",
+    "dymension",
+    "kava"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v0.12.2",
+   "commit": "a533debb1478194a312f6e5e8e2b4d151670a9f3",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "daml",
+   "name": "Daml",
+   "repo": "digital-asset/daml",
+   "native": true,
+   "chains": [
+    "canton"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "lms"
+   ],
+   "evidence": [
+    {
+     "path": "sdk/maven_install_2.13.json",
+     "scheme": "lms",
+     "url": "https://github.com/digital-asset/daml/blob/7e9c549b17ba9eb5698c7a110e7fc84f0f3f8c59/sdk/maven_install_2.13.json"
+    },
+    {
+     "path": "sdk/compatibility/maven_install.json",
+     "scheme": "lms",
+     "url": "https://github.com/digital-asset/daml/blob/7e9c549b17ba9eb5698c7a110e7fc84f0f3f8c59/sdk/compatibility/maven_install.json"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v3.5.0-snapshot.20251030.0",
+   "commit": "7e9c549b17ba9eb5698c7a110e7fc84f0f3f8c59",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "dcrwallet",
+   "name": "dcrwallet",
+   "repo": "decred/dcrwallet",
+   "native": true,
+   "chains": [
+    "decred"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v5.1.2",
+   "commit": "599b5850252ceefdb880423ba1da2d408c242847",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "dfinity-agent",
+   "name": "agent-js",
+   "repo": "dfinity/icp-js-core",
+   "native": true,
+   "chains": [
+    "icp"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v6.1.4",
+   "commit": "252c380377904377d27e423e42da230fccf18ca8",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "ethers.js",
+   "name": "ethers.js",
+   "repo": "ethers-io/ethers.js",
+   "native": false,
+   "chains": [
+    "ethereum",
+    "etc",
+    "polygon",
+    "arbitrum",
+    "optimism",
+    "scroll",
+    "avalanche",
+    "zksync",
+    "sei",
+    "injective",
+    "bnb",
+    "cronos",
+    "kaia",
+    "harmony",
+    "sonic",
+    "base",
+    "blast",
+    "linea",
+    "mantle",
+    "berachain",
+    "dymension",
+    "hyperliquid",
+    "immutable",
+    "kava",
+    "metis",
+    "monad",
+    "oasys",
+    "plume",
+    "qtum",
+    "ronin",
+    "story",
+    "taiko",
+    "worldchain"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v6.18.0",
+   "commit": "67bf309d4351eff4f90c239d6a494f7c2607ba03",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "filecoin-js",
+   "name": "filecoin.js",
+   "repo": "hugomrdias/filecoin",
+   "native": false,
+   "chains": [
+    "filecoin"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "iso-filecoin-v7.4.8",
+   "commit": "240e54acec46456dce77406a8e777345cabfabcf",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "fuels-ts",
+   "name": "Fuels TS",
+   "repo": "FuelLabs/fuels-ts",
+   "native": true,
+   "chains": [
+    "fuel"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v0.103.0",
+   "commit": "b3f37c91aca4aa9d5e4c0d3967f66237190826ea",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "hathor-wallet",
+   "name": "Hathor Wallet Lib",
+   "repo": "HathorNetwork/hathor-wallet-lib",
+   "native": true,
+   "chains": [
+    "hathor"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v4.4.0",
+   "commit": "c02315b649e8618d56a00aba8275248790faf68a",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "injective-ts",
+   "name": "injective-ts",
+   "repo": "InjectiveLabs/injective-ts",
+   "native": true,
+   "chains": [
+    "injective"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v1.21.7",
+   "commit": "2d5a94e69e6281bb965a98dcf3abc7d9ef5a0444",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "iota-sdk",
+   "name": "IOTA SDK",
+   "repo": "iotaledger/iota",
+   "native": true,
+   "chains": [
+    "iota"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "ml-kem"
+   ],
+   "evidence": [
+    {
+     "path": "deny.toml",
+     "scheme": "ml-kem",
+     "url": "https://github.com/iotaledger/iota/blob/90f5b492aa34c9c7b5ccdd8792195e6e73dd7ebe/deny.toml"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v1.38.2",
+   "commit": "90f5b492aa34c9c7b5ccdd8792195e6e73dd7ebe",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "kaspa-wasm",
+   "name": "rusty-kaspa wasm",
+   "repo": "kaspanet/rusty-kaspa",
+   "native": true,
+   "chains": [
+    "kaspa"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v2.3.0",
+   "commit": "2607c4629fe3eddad4e957247c6955358fc96e04",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "mina-signer",
+   "name": "mina-signer",
+   "repo": "o1-labs/o1js",
+   "native": true,
+   "chains": [
+    "mina"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v3.1.2",
+   "commit": "2a26baae469dd13d674087c4ba7b6ad4c005ea42",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "monero-ts",
+   "name": "monero-ts",
+   "repo": "woodser/monero-ts",
+   "native": false,
+   "chains": [
+    "monero"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v0.11.23",
+   "commit": "5c99f35e8ee2682b1f29ac6c8b013723ea94302a",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "mx-sdk-js",
+   "name": "mx-sdk-js",
+   "repo": "multiversx/mx-sdk-js-core",
+   "native": true,
+   "chains": [
+    "multiversx"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v16.1.0",
+   "commit": "b4de1cc51bd4163de36d65e6e68f537410100d39",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "nano-node",
+   "name": "Nano",
+   "repo": "nanocurrency/nano-node",
+   "native": true,
+   "chains": [
+    "nano"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "V29.0DB117",
+   "commit": "b4496f88b8816da82badbc758db727220873ff8e",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "near-api-js",
+   "name": "near-api-js",
+   "repo": "near/near-api-js",
+   "native": true,
+   "chains": [
+    "near"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v7.2.0",
+   "commit": "caba3237fbd37940789d18b1a4a7c1f4719f6672",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "neon-js",
+   "name": "neon-js",
+   "repo": "CityOfZion/neon-js",
+   "native": true,
+   "chains": [
+    "neo"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v5.10.0",
+   "commit": "7e5849f7c86aef431698a88672e8807cb8aa38da",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "oasis-sdk",
+   "name": "Oasis SDK",
+   "repo": "oasisprotocol/oasis-sdk",
+   "native": true,
+   "chains": [
+    "oasis"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "runtime-sdk/v0.19.0",
+   "commit": "8d1e915499f5d9a9e8cad417b5380e863dada877",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "pact-lang-api",
+   "name": "pact-lang-api",
+   "repo": "kadena-community/kadena.js",
+   "native": true,
+   "chains": [
+    "kadena"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "@kadena/graph@2.2.7",
+   "commit": "6ce1ef796a345278a94b21cd912c3bb3ef3d3cee",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "polkadot.js",
+   "name": "polkadot.js",
+   "repo": "polkadot-js/api",
+   "native": true,
+   "chains": [
+    "polkadot",
+    "bittensor",
+    "astar"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v17.0.1",
+   "commit": "d38445f65682162db54e5de4d09676c2c6b9f2d5",
    "verdict": "red",
    "ceiling": 0.0
   },
@@ -424,59 +687,6 @@
    "ceiling": 0.8
   },
   {
-   "id": "qcore.rs",
-   "name": "QCore.rs",
-   "repo": "Quantova/QCore.rs",
-   "native": true,
-   "chains": [
-    "quantova"
-   ],
-   "pq": true,
-   "classical": true,
-   "schemes": [
-    "ml-dsa",
-    "ml_dsa"
-   ],
-   "evidence": [
-    {
-     "path": "Cargo.toml",
-     "scheme": "ml-dsa",
-     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/Cargo.toml"
-    },
-    {
-     "path": "tests/client_fee_cap.rs",
-     "scheme": "ml_dsa",
-     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/client_fee_cap.rs"
-    },
-    {
-     "path": "tests/vectors.json",
-     "scheme": "ml-dsa",
-     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/vectors.json"
-    },
-    {
-     "path": "tests/qcore_js.rs",
-     "scheme": "ml_dsa",
-     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/qcore_js.rs"
-    },
-    {
-     "path": "tests/conformance.rs",
-     "scheme": "ml_dsa",
-     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/conformance.rs"
-    },
-    {
-     "path": "src/lib.rs",
-     "scheme": "ml_dsa",
-     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/src/lib.rs"
-    }
-   ],
-   "read": true,
-   "why": "signs post quantum",
-   "version": "v0.11.18",
-   "commit": "6c1f92f14ff8a48d3740fd6b3f68926a68002261",
-   "verdict": "amber",
-   "ceiling": 0.8
-  },
-  {
    "id": "qcore.py",
    "name": "QCore.py",
    "repo": "Quantova/QCore.py",
@@ -502,6 +712,626 @@
    "commit": "eb16a4ed99ffa7cdef3341535177a1104dfa2d97",
    "verdict": "amber",
    "ceiling": 0.8
+  },
+  {
+   "id": "qcore.rs",
+   "name": "QCore.rs",
+   "repo": "Quantova/QCore.rs",
+   "native": true,
+   "chains": [
+    "quantova"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "ml-dsa",
+    "ml_dsa"
+   ],
+   "evidence": [
+    {
+     "path": "Cargo.toml",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/Cargo.toml"
+    },
+    {
+     "path": "src/contract.rs",
+     "scheme": "ml_dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/src/contract.rs"
+    },
+    {
+     "path": "src/lib.rs",
+     "scheme": "ml_dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/src/lib.rs"
+    },
+    {
+     "path": "src/finality.rs",
+     "scheme": "ml_dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/src/finality.rs"
+    },
+    {
+     "path": "tests/conformance.rs",
+     "scheme": "ml_dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/conformance.rs"
+    },
+    {
+     "path": "tests/vectors.json",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/vectors.json"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v0.11.18",
+   "commit": "6c1f92f14ff8a48d3740fd6b3f68926a68002261",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "radix-toolkit",
+   "name": "Radix Engine Toolkit",
+   "repo": "radixdlt/typescript-radix-engine-toolkit",
+   "native": true,
+   "chains": [
+    "radix"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v1.0.6",
+   "commit": "932628ddca8dce2e067fd0f11d83487674719ea6",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "sei-js",
+   "name": "sei-js",
+   "repo": "sei-protocol/sei-js",
+   "native": true,
+   "chains": [
+    "sei"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "falcon"
+   ],
+   "evidence": [
+    {
+     "path": "packages/core/src/lib/wallet/types.ts",
+     "scheme": "falcon",
+     "url": "https://github.com/sei-protocol/sei-js/blob/68551b7bda611bec9d32a639ce533f3dff468244/packages/core/src/lib/wallet/types.ts"
+    },
+    {
+     "path": "packages/core/src/lib/wallet/connect.ts",
+     "scheme": "falcon",
+     "url": "https://github.com/sei-protocol/sei-js/blob/68551b7bda611bec9d32a639ce533f3dff468244/packages/core/src/lib/wallet/connect.ts"
+    },
+    {
+     "path": "packages/core/src/lib/wallet/config.ts",
+     "scheme": "falcon",
+     "url": "https://github.com/sei-protocol/sei-js/blob/68551b7bda611bec9d32a639ce533f3dff468244/packages/core/src/lib/wallet/config.ts"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v1.1.5",
+   "commit": "68551b7bda611bec9d32a639ce533f3dff468244",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "sigma-rust",
+   "name": "sigma-rust",
+   "repo": "ergoplatform/sigma-rust",
+   "native": true,
+   "chains": [
+    "ergo"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "0.28.0-py",
+   "commit": "6166aa1f76f0266cbfdebb2f83faa2a4193b6181",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "solana-web3",
+   "name": "@solana/web3.js",
+   "repo": "anza-xyz/kit",
+   "native": true,
+   "chains": [
+    "solana"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v8.7.0",
+   "commit": "a2b4711f293156f3acd5099095d2d44b6d0b372f",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "solders",
+   "name": "solders",
+   "repo": "kevinheavey/solders",
+   "native": false,
+   "chains": [
+    "solana"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "0.29.0",
+   "commit": "87be4e8194a0dbda911057226b7f797a2ed21eec",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "stacks.js",
+   "name": "Stacks.js",
+   "repo": "stx-labs/stacks.js",
+   "native": true,
+   "chains": [
+    "stacks"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v21.1.1",
+   "commit": "f3a78814cfd511861f12ee78cfd44d445269d069",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "starknet.js",
+   "name": "starknet.js",
+   "repo": "starknet-foundation/starknet.js",
+   "native": true,
+   "chains": [
+    "starknet"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "slh-dsa",
+    "falcon",
+    "ml-kem",
+    "slhdsa"
+   ],
+   "evidence": [
+    {
+     "path": "jest.config.ts",
+     "scheme": "slh-dsa",
+     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/jest.config.ts"
+    },
+    {
+     "path": "tsup.config.ts",
+     "scheme": "falcon",
+     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/tsup.config.ts"
+    },
+    {
+     "path": "package.json",
+     "scheme": "falcon",
+     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/package.json"
+    },
+    {
+     "path": "tsconfig.json",
+     "scheme": "slh-dsa",
+     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/tsconfig.json"
+    },
+    {
+     "path": "jest.unit.config.ts",
+     "scheme": "slh-dsa",
+     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/jest.unit.config.ts"
+    },
+    {
+     "path": "src/thirdParty/noble-post-quantum/falcon.ts",
+     "scheme": "falcon",
+     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/src/thirdParty/noble-post-quantum/falcon.ts"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v11.14.5",
+   "commit": "03a27fbb93dd98809e18676541379aabaa140e15",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "stellar-sdk",
+   "name": "Stellar SDK",
+   "repo": "stellar/js-stellar-sdk",
+   "native": true,
+   "chains": [
+    "stellar"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "mldsa",
+    "ml-dsa"
+   ],
+   "evidence": [
+    {
+     "path": "src/xdr/generated/contract-cost-type.ts",
+     "scheme": "mldsa",
+     "url": "https://github.com/stellar/js-stellar-sdk/blob/c5707a80284619de8553501dd5f9b4407fecbb8b/src/xdr/generated/contract-cost-type.ts"
+    },
+    {
+     "path": "xdr/xdr.json",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/stellar/js-stellar-sdk/blob/c5707a80284619de8553501dd5f9b4407fecbb8b/xdr/xdr.json"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v17.5.0",
+   "commit": "c5707a80284619de8553501dd5f9b4407fecbb8b",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "sui-sdk",
+   "name": "Sui TS SDK",
+   "repo": "MystenLabs/ts-sdks",
+   "native": true,
+   "chains": [
+    "sui"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "@mysten/deepbook-v3@1.3.0",
+   "commit": "952adb2b62cd5d9cb18c963257bb365ffe0dbbba",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "tezos-taquito",
+   "name": "Taquito",
+   "repo": "ecadlabs/taquito",
+   "native": false,
+   "chains": [
+    "tezos"
+   ],
+   "pq": true,
+   "classical": true,
+   "schemes": [
+    "mldsa",
+    "ml-dsa",
+    "ml_dsa"
+   ],
+   "evidence": [
+    {
+     "path": "scripts/generate-tz5-fixtures.mjs",
+     "scheme": "mldsa",
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/scripts/generate-tz5-fixtures.mjs"
+    },
+    {
+     "path": "integration-tests/tz5/sandbox.ts",
+     "scheme": "mldsa",
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/integration-tests/tz5/sandbox.ts"
+    },
+    {
+     "path": "packages/taquito-signer/src/in-memory-signer.ts",
+     "scheme": "mldsa",
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-signer/src/in-memory-signer.ts"
+    },
+    {
+     "path": "packages/taquito-signer/src/mldsa-key.ts",
+     "scheme": "mldsa",
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-signer/src/mldsa-key.ts"
+    },
+    {
+     "path": "packages/taquito-signer/test/ecdsa.spec.ts",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-signer/test/ecdsa.spec.ts"
+    },
+    {
+     "path": "packages/taquito-signer/test/tz5.spec.ts",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-signer/test/tz5.spec.ts"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v25.2.0",
+   "commit": "e965b3c280d7cba0ab4556b64026719882514956",
+   "verdict": "amber",
+   "ceiling": 0.8
+  },
+  {
+   "id": "tonweb",
+   "name": "TonWeb",
+   "repo": "toncenter/tonweb",
+   "native": true,
+   "chains": [
+    "ton"
+   ],
+   "pq": false,
+   "classical": false,
+   "schemes": [],
+   "evidence": [],
+   "read": false,
+   "why": "no released tag to read",
+   "verdict": "unknown",
+   "ceiling": 1.0
+  },
+  {
+   "id": "tronweb",
+   "name": "TronWeb",
+   "repo": "tronprotocol/tronweb",
+   "native": true,
+   "chains": [
+    "tron"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v6.5.2",
+   "commit": "8719f74529669e2c1ab855bdeb6ecbf8e80c9ef9",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "viem",
+   "name": "viem",
+   "repo": "wevm/viem",
+   "native": false,
+   "chains": [
+    "ethereum",
+    "etc",
+    "polygon",
+    "arbitrum",
+    "optimism",
+    "scroll",
+    "avalanche",
+    "bnb",
+    "base",
+    "blast",
+    "linea",
+    "mantle",
+    "zksync",
+    "berachain",
+    "sonic",
+    "cronos",
+    "kaia",
+    "harmony",
+    "gnosis",
+    "conflux",
+    "astar",
+    "flow",
+    "celestia",
+    "sei",
+    "dymension",
+    "hyperliquid",
+    "immutable",
+    "kava",
+    "metis",
+    "monad",
+    "oasys",
+    "plume",
+    "qtum",
+    "ronin",
+    "story",
+    "taiko",
+    "worldchain"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "1.0.0",
+   "commit": "a3e72147401a2d9e6bee3627078e8cfef892fc79",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "waves-tx",
+   "name": "waves-transactions",
+   "repo": "wavesplatform/waves-transactions",
+   "native": true,
+   "chains": [
+    "waves"
+   ],
+   "pq": false,
+   "classical": false,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "no signing scheme found",
+   "version": "v5.0.0",
+   "commit": "7f16b6ef4bca9abd23f368587aae5badeaa380d0",
+   "verdict": "unknown",
+   "ceiling": 1.0
+  },
+  {
+   "id": "web3.js",
+   "name": "Web3.js",
+   "repo": "web3/web3.js",
+   "native": false,
+   "chains": [
+    "ethereum",
+    "etc",
+    "polygon",
+    "arbitrum",
+    "optimism",
+    "scroll",
+    "avalanche",
+    "vechain",
+    "tron",
+    "hedera",
+    "bnb",
+    "cronos",
+    "kaia",
+    "harmony",
+    "sonic",
+    "theta",
+    "conflux",
+    "astar",
+    "flow",
+    "gnosis",
+    "base",
+    "blast",
+    "linea",
+    "mantle",
+    "berachain",
+    "dymension",
+    "hyperliquid",
+    "immutable",
+    "kava",
+    "metis",
+    "monad",
+    "oasys",
+    "plume",
+    "qtum",
+    "ronin",
+    "story",
+    "taiko",
+    "worldchain"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v4.16.0",
+   "commit": "aa197b8f7914ff336423c4081459c9bf7867c4b3",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "web3.py",
+   "name": "web3.py",
+   "repo": "ApeWorX/web3.py",
+   "native": false,
+   "chains": [
+    "ethereum",
+    "polygon",
+    "arbitrum",
+    "optimism",
+    "base",
+    "bnb",
+    "avalanche",
+    "gnosis"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v8.0.0",
+   "commit": "c8c1ed0c9e77e1a8b74902e6a6825e0b00534b10",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "web3j",
+   "name": "web3j",
+   "repo": "LFDT-web3j/web3j",
+   "native": false,
+   "chains": [
+    "ethereum",
+    "polygon",
+    "bnb",
+    "avalanche",
+    "arbitrum",
+    "optimism",
+    "base"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v6.2.0",
+   "commit": "217c6a31131a92297c7f0f275ded1408eaedd127",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "xrpl.js",
+   "name": "xrpl.js",
+   "repo": "XRPLF/xrpl.js",
+   "native": true,
+   "chains": [
+    "xrpl"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v4.1.0",
+   "commit": "11e724253bd87a3fcd15949e66786778adaa4640",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "zcash-rust",
+   "name": "librustzcash",
+   "repo": "zcash/librustzcash",
+   "native": true,
+   "chains": [
+    "zcash"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "0.5.0",
+   "commit": "f234f0b496e574b4d2bf15d2a6cc6f1d39debd95",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
+   "id": "zilliqa-js",
+   "name": "zilliqa-js",
+   "repo": "Zilliqa/zilliqa-developer",
+   "native": true,
+   "chains": [
+    "zilliqa"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v1.3.94",
+   "commit": "1a61357bef72dd04ce39a383539cb2e9e2b02bf1",
+   "verdict": "red",
+   "ceiling": 0.0
   }
  ]
 }

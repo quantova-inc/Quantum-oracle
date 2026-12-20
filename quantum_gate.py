@@ -1,3 +1,24 @@
+# -*- coding: utf-8 -*-
+"""What has to be true before a figure is allowed out.
+
+Everything else in this index tries to be right. This file assumes it is not,
+and refuses to publish a figure that cannot survive a set of checks it has to
+pass every single run. A chain that fails a gate is not given a lower score.
+It is given no score at all, with the gate it failed printed where the number
+would have been.
+
+That ordering is the whole point. An aggregator that is sometimes wrong and
+always confident is worse than one that is sometimes silent and never wrong,
+because a reader can work around silence and cannot work around being misled.
+Every gate below exists because the thing it checks for has actually happened
+in this index at least once.
+
+Gates are hard. There is no override and no severity. A figure either passes
+every one or it is withheld.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
 
 
 import re
@@ -37,7 +58,15 @@ def g_opened(rec):
       "as having no key handling and no contract verification while both sat "
       "in a repository beside it.")
 def g_crypto(rec):
-    """The whole stack, or nothing published."""
+    """The whole stack, or nothing published.
+
+    This asked only whether the repository list was non empty, and the
+    manifest walk supplies one entry on its own, so a chain whose entire stack
+    went unread to a rate limit passed with a seventh of its true score. A
+    degraded read is now named and refused, because publishing a partial
+    reading as a complete one is the failure this index exists to prevent and
+    it was happening on every throttled pass.
+    """
     if rec.get("source_private"):
         return True, "not applicable to a private source"
     if rec.get("degraded"):
@@ -51,6 +80,9 @@ def g_crypto(rec):
 
 
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
+# git's hash of an empty file. A file that could not be read hashes to this,
+# and it is a perfectly valid forty character hash that verifies correctly
+# while describing no content whatsoever.
 EMPTY_BLOB = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
 
 
@@ -58,7 +90,13 @@ EMPTY_BLOB = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
       "A figure without a hash is an assertion. Every claim has to be "
       "reproducible by a stranger against the public source.")
 def g_receipts(rec):
-    """A hash has to be a hash, and not the hash of nothing."""
+    """A hash has to be a hash, and not the hash of nothing.
+
+    This gate checked only that the field was truthy, so blob="not-a-hash"
+    passed it. Worse, a file that could not be read hashes to git's real empty
+    blob, which is a valid forty character hash that verifies correctly and
+    describes no content at all.
+    """
     ev = _ev(rec)
     if not ev:
         return True, "no evidence to carry receipts for"
@@ -71,7 +109,15 @@ def g_receipts(rec):
         return False, ("%d findings carry something that is not a git object "
                        "hash, for example %r"
                        % (len(malformed), str(malformed[0].get("blob"))[:24]))
-    empty = [e for e in ev if str(e.get("blob", "")).lower() == EMPTY_BLOB]
+    # An empty file hashes to git's empty blob and so does a file that could
+    # not be opened, and the two are indistinguishable in a receipt. The reader
+    # asks the file on disk which of the two it is and marks the answer, so a
+    # project that keeps an empty package marker inside a directory named for
+    # the scheme it holds is no longer read as a failure of this reader. Four
+    # networks were withheld on exactly that, over six files that are genuinely
+    # zero bytes long and whose hash a stranger can still verify.
+    empty = [e for e in ev if str(e.get("blob", "")).lower() == EMPTY_BLOB
+             and not e.get("empty_ok")]
     if empty:
         return False, ("%d findings hash to git's empty blob, which means the "
                        "file was never read" % len(empty))
@@ -86,7 +132,14 @@ def g_receipts(rec):
       "A position has to be a function of what was found. A figure that moves "
       "without evidence moving is a figure nobody can audit.")
 def g_consistent(rec):
-    """A position has to follow from something, and a hash counts as something."""
+    """A position has to follow from something, and a hash counts as something.
+
+    This gate counted only NIST named schemes, so Bitcoin was withheld for
+    carrying a score with no post quantum finding behind it when it has sixty
+    hash based findings. SHA-256 and a Merkle tree really are resistant, and a
+    chain earning its hash layer honestly must not be refused for having
+    earned nothing else.
+    """
     ev = _ev(rec)
     pq = [e for e in ev if e.get("schemes")]
     built = [e for e in ev if e.get("constructions")]
@@ -106,7 +159,13 @@ def g_consistent(rec):
       "restarted. A carried reading is fine. A silent one presented as fresh "
       "is not.")
 def g_tier(rec):
-    """Recomputed from the evidence, not read from the record's own claim."""
+    """Recomputed from the evidence, not read from the record's own claim.
+
+    A record carrying stale_hours of 160 and no stale flag made this gate
+    print "tier mainnet, observed this pass". The dishonest combination was
+    unreachable because the check required the record to have admitted it was
+    stale. Staleness is now inferred from the age itself.
+    """
     if rec.get("tier") in (None, ""):
         return False, "no tier was decided"
     hours = rec.get("stale_hours")
@@ -122,6 +181,10 @@ def g_tier(rec):
                            "not marked carried, so it would print as observed "
                            "this pass" % hours)
     if rec.get("tier") == "none":
+        # A chain with no reachable network is unplaced, and an unplaced chain
+        # has no position to publish. Letting this through put a figure on a
+        # board beside chains whose networks had actually been read, which is
+        # the comparison a reader is making and the one that would mislead.
         return False, ("no network answered and none could be carried, so this "
                        "chain is unplaced rather than low")
     if rec.get("stale") and not rec.get("stale_hours"):
@@ -169,7 +232,18 @@ def check(rec):
       "on five claims and was wrong on all of them, which is the technique "
       "working rather than failing.")
 def g_crosscheck(rec):
-    """The keystone, and it was failing open."""
+    """The keystone, and it was failing open.
+
+    This gate used to return True when no cross check had run, and the oracle
+    writes a truthy error dictionary when the check throws, so a rate limited
+    run reported "the readers agree on 0 of 0 findings" and published. That
+    disabled the only path in the whole system by which a blob hash is ever
+    compared against the public source, and it disabled it on exactly the
+    condition that makes the comparison necessary.
+
+    It now fails closed. A figure is published only where the second reader
+    actually looked at every published finding and agreed.
+    """
     cc = rec.get("crosscheck")
     # every scheme on every finding, which is what the oracle now submits
     pq = [sch for e in _ev(rec) for sch in (e.get("schemes") or [])]

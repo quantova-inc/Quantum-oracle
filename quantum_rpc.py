@@ -102,7 +102,7 @@ OWN = {
   "near":      ("https://rpc.mainnet.near.org", "near"),
   "solana":    ("https://api.mainnet-beta.solana.com", "solana"),
   "aptos":     ("https://fullnode.mainnet.aptoslabs.com/v1", "get"),
-  "sui":       ("https://fullnode.mainnet.sui.io:443", "sui"),
+  "sui":       ("https://graphql.mainnet.sui.io/graphql", "suigql"),
   "ton":       ("https://toncenter.com/api/v2/getMasterchainInfo", "get"),
   "tron":      ("https://api.trongrid.io/wallet/getnodeinfo", "get"),
   "hedera":    ("https://mainnet-public.mirrornode.hedera.com/api/v1/network/nodes?limit=1", "get"),
@@ -170,6 +170,11 @@ FALLBACK = {
                 ("https://rpc.starknet.lava.build", "starknet")],
   "sui":       [("https://fullnode.mainnet.sui.io:443", "suiid"),
                 ("https://sui-rpc.publicnode.com", "suiid")],
+  # every public Blast address this index knew is gone. The two providers that
+  # ran one answer that they have withdrawn it, a third serves only paying
+  # callers and the project's own address no longer resolves anywhere. The
+  # chain is left unplaced and says so rather than carrying a figure read from
+  # a release nobody confirmed is running.
   "blast":     [("https://rpc.ankr.com/blast", "evm"),
                 ("https://blastl2-mainnet.public.blastapi.io", "evm")],
   "iota":      [("https://api.mainnet.iota.cafe", "suiid")],
@@ -221,6 +226,32 @@ def _fetch(url, body=None, timeout=18):
         return raw
 
 
+def _fetch_header(url, body, name):
+    """An answer plus one of its response headers.
+
+    Sui withdrew JSON-RPC from every public full node and its graph interface
+    publishes no version field at all, so the network read as silent and was
+    withheld while it was answering every request put to it. Every answer it
+    gives carries the build in a header, the release and the commit it was made
+    from, and a header is the network's own statement exactly as a body is.
+    """
+    h = dict(_UA)
+    h["Content-Type"] = "application/json"
+    req = _url.Request(url, data=_json.dumps(body).encode("utf-8"), headers=h)
+    with _url.urlopen(req, timeout=18) as f:
+        said = f.headers.get(name)
+        raw = f.read().decode("utf-8", "replace")
+    try:
+        out = _json.loads(raw)
+    except Exception:
+        out = None
+    if not isinstance(out, dict):
+        out = {}
+    if said:
+        out["version"] = said
+    return out
+
+
 # Each shape, asked the way that shape expects. The answer is returned whole
 # and read elsewhere, so adding a network means adding an address rather than
 # teaching this file about another chain.
@@ -254,6 +285,9 @@ def ask(url, how):
     if how == "klay":
         return _fetch(url, {"jsonrpc": "2.0", "id": 1,
                             "method": "klay_clientVersion", "params": []})
+    if how == "suigql":
+        return _fetch_header(url, {"query": "{chainIdentifier}"},
+                             "x-sui-rpc-version")
     if how == "suiid":
         return _fetch(url, {"jsonrpc": "2.0", "id": 1,
                             "method": "sui_getChainIdentifier", "params": []})

@@ -438,6 +438,27 @@ def slurp(full):
         return None
 
 
+def default_head(repo):
+    """The head of the branch a project publishes its work on.
+
+    Read only where a project has published no release whatever. Three of the
+    networks on this board run software whose repository carries branches and
+    no tags at all, so there was no version to resolve and no tag to fall back
+    to, and each one read as a chain with no code in it. The head of a branch
+    is not proof of what a network runs, so it is marked unpinned exactly as a
+    newest tag is and caps every layer below mainnet. It is still the project's
+    own published work rather than nothing.
+    """
+    try:
+        r = refs(repo)
+    except Exception:
+        return None
+    for name in ("main", "master", "develop", "trunk"):
+        if r.get(name):
+            return name, r[name]
+    return None
+
+
 def newest_tag(repo):
     """The highest version the project has published, as a name and a commit.
 
