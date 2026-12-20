@@ -253,6 +253,16 @@ def org_repos(org, limit=100):
     key = (org or "").lower()
     pin = PINNED.repos(key)
 
+    # A pin taken recently is used without asking anybody. This asked first
+    # and fell back to the pin, which spent the sixty questions an hour on
+    # organisations that were already written down, so the limit was reached
+    # partway through a pass and the pin only ever rescued the tail of it.
+    # Asking is for what is not pinned, and for a pin old enough to have
+    # missed something. A project does not publish a new part of its stack
+    # between one weekly pass and the next.
+    if pin and _fresh_pin(key):
+        return pin
+
     cache = _load_cache()
     hit = cache.get(key)
     fresh = hit and (_time.time() - hit.get("at", 0)) < TTL
@@ -297,6 +307,26 @@ def org_repos(org, limit=100):
         return pin
     raise LookupError("the organisation listing could not be read for %s and "
                       "no pinned listing names its repositories" % org)
+
+
+PIN_GOOD_FOR_DAYS = 30
+
+
+def _fresh_pin(org):
+    """Whether the written down listing is recent enough to stand on its own."""
+    when = PINNED.taken(org)
+    if not when:
+        return False
+    try:
+        y, m, d = (int(x) for x in str(when).split("-")[:3])
+    except Exception:
+        return False
+    import datetime as _dt
+    try:
+        age = (_dt.date.today() - _dt.date(y, m, d)).days
+    except Exception:
+        return False
+    return 0 <= age <= PIN_GOOD_FOR_DAYS
 
 
 def _merge(pin, live):

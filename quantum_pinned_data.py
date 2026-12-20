@@ -61,6 +61,13 @@ ORGS = {
             ['0xsoniclabs/consensus', 'Consensus protocol for Sonic', False],
             ['0xsoniclabs/sonic', 'Sonic is the highest-performing EVM blockchain, combining speed, incentives, and world-class infrastructure.', False],
         ]},
+    'aleo-labs-protocol': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['aleo-labs-protocol/snarkOS', 'A Decentralized Operating System for ZK Applications', False],
+            ['aleo-labs-protocol/snarkVM', 'A zkVM for Decentralized Private Computations (DPC)', False],
+            ['aleo-labs-protocol/snarkos-docker', 'Repo to build docker image for each snarkOS release/update', False],
+        ]},
     'aleonet': {
         "taken": '2026-12-20',
         "repos": [
@@ -286,6 +293,17 @@ ORGS = {
             ['bnb-chain/revmc', '', False],
             ['bnb-chain/tss-lib', 'Threshold Signature Scheme, for ECDSA and EDDSA', False],
         ]},
+    'category-labs': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['category-labs/alloy-monad-evm', '', False],
+            ['category-labs/evmone', '', False],
+            ['category-labs/monad', '', False],
+            ['category-labs/monad-alloy-evm2', '', False],
+            ['category-labs/monad-bft', '', False],
+            ['category-labs/monad-execution-specs', '', False],
+            ['category-labs/monad-revm', '', False],
+        ]},
     'celestiaorg': {
         "taken": '2026-12-20',
         "repos": [
@@ -490,12 +508,43 @@ ORGS = {
             ['dfinity/subnet-rental-canister', 'The subnet rental canister is responsible for managing rental agreements for subnets on ICP.', False],
             ['dfinity/verifiable-credentials-sdk', 'Repository containing a set of libraries to manage the verifiable credentials in Internet Computer', False],
         ]},
+    'digital-asset': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['digital-asset/canton', 'Global Workflow Composition that is Scalable, Secure, and GDPR-compliant', False],
+            ['digital-asset/daml-common', '', False],
+            ['digital-asset/dazl-client', 'dazl Ledger API client', False],
+            ['digital-asset/ex-java-json-api-bindings', 'Sample Java code for interacting with various JSON APIs (Ledger, Validator, etc.)', False],
+            ['digital-asset/ghc-lib', 'The GHC API, decoupled from GHC versions', False],
+            ['digital-asset/participant-query-store', 'PQS ingests Canton ledger data into a PostgreSQL database enabling relational querying', False],
+            ['digital-asset/wallet-gateway', 'Docker build for the Wallet Gateway', False],
+        ]},
     'dogecoin': {
         "taken": '2026-12-20',
         "repos": [
             ['dogecoin/dogecoin', 'very currency', False],
             ['dogecoin/dogecoin-detached-sigs', 'Dogecoin detached release signatures', False],
             ['dogecoin/gitian.sigs', 'Trusted Build Process signatures', False],
+        ]},
+    'dymensionxyz': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['dymensionxyz/bridge-sdk', 'Bridge KAS, DYM and other tokens between Kaspa, EVM chains and Solana via Dymension', False],
+            ['dymensionxyz/common-workflows', 'Repository that stores all reusable GitHub Action workflows for Dymension organization', False],
+            ['dymensionxyz/cosmosclient', '', False],
+            ['dymensionxyz/demo-self-relay', '', False],
+            ['dymensionxyz/dymension', 'Dymension Hub', False],
+            ['dymensionxyz/dymension-relayer', '', False],
+            ['dymensionxyz/eibc-client', '', False],
+            ['dymensionxyz/networks', 'Dymension networks', False],
+            ['dymensionxyz/privy-wallet-sdk', '', False],
+            ['dymensionxyz/public-utils', '', False],
+            ['dymensionxyz/rollapp-evm', 'EVM DRS - EVM Dymension Rollapp Standard', False],
+            ['dymensionxyz/rollapp-evm-swap-tokens', '', False],
+            ['dymensionxyz/rollapp-wasm', 'WASM DRS - WASM Dymension Rollapp Standard', False],
+            ['dymensionxyz/sdk-utils', 'Shared utils and common types for go and the sdk', False],
+            ['dymensionxyz/staker-snapshots', '', False],
+            ['dymensionxyz/wasm', 'Dymension wasm Rollapp', False],
         ]},
     'ergoplatform': {
         "taken": '2026-12-20',
@@ -595,6 +644,25 @@ ORGS = {
             ['filecoin-project/rust-fil-proofs', 'Proofs for Filecoin in Rust', False],
             ['filecoin-project/rust-filecoin-proofs-api', '', False],
         ]},
+    'fuellabs': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['FuelLabs/Solana-Wallet-Connector', '', False],
+            ['FuelLabs/authn-sign', '✍️ authn-sign - A simplified browser interface for WebAuthn focused on secp256r1 (P-256).', False],
+            ['FuelLabs/execution-trace', 'fuel-vm execution tracing using fuel-core API', False],
+            ['FuelLabs/forc-wallet', 'A forc plugin for managing Fuel wallets.', False],
+            ['FuelLabs/fuel-bridge', 'The canonical Fuel bridge mono repo.', False],
+            ['FuelLabs/fuel-burner-wallet', '🔥 An experimental version of Burner Wallet using the Fuel open-beta.', False],
+            ['FuelLabs/fuel-core', 'Rust full node implementation of the Fuel v2 protocol.', False],
+            ['FuelLabs/fuel-network-skills', '', False],
+            ['FuelLabs/fuel-utils', 'The repository contains utils useful to interact with the Fuel network.', False],
+            ['FuelLabs/fuel-vm', 'Fuel v2 interpreter in Rust', False],
+            ['FuelLabs/fuels-wallet', '💳 The official Fuel wallet.', False],
+            ['FuelLabs/network-watchtower', 'The watch tower that monitors the Fuel network.', False],
+            ['FuelLabs/sway-libs', 'Libraries for the Sway Language', False],
+            ['FuelLabs/swaylang', '', False],
+            ['FuelLabs/wgpu-sigops', '', False],
+        ]},
     'harmony-one': {
         "taken": '2026-12-20',
         "repos": [
@@ -669,6 +737,36 @@ ORGS = {
             ['hiero-ledger/hiero-sdk-swift', 'A Swift SDK for Hiero: A Swift toolkit for creating, updating, and interacting with on-ledger assets and smart contracts', False],
             ['hiero-ledger/hiero-sdk-tck', 'A TCK (Technology Compatibility Kit) used to verify compliant implementations of a Hiero SDK', False],
             ['hiero-ledger/sdk-collaboration-hub', '', False],
+        ]},
+    'hyperliquid-dex': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['hyperliquid-dex/contracts', '', False],
+            ['hyperliquid-dex/hyper-evm-sync', '', False],
+            ['hyperliquid-dex/hyperliquid-python-sdk', 'SDK for Hyperliquid API trading with Python.', False],
+            ['hyperliquid-dex/hyperliquid-rust-sdk', '', False],
+            ['hyperliquid-dex/node', '', False],
+        ]},
+    'immutable': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['immutable/contracts', 'Smart contracts for developers in the Immutable ecosystem.', False],
+            ['immutable/immutable-geth', '', False],
+            ['immutable/imx-core-sdk', "The Immutable Core SDK provides convenient access to the Immutable API's and Ethereum contract methods for applications ", False],
+            ['immutable/imx-core-sdk-csharp', 'The Immutable Core SDK C# provides convenient access to the Immutable APIs and Ethereum contract methods for application', False],
+            ['immutable/imx-core-sdk-golang', 'The Immutable Core SDK Golang provides convenient access to the Immutable APIs and Ethereum contract methods for applica', False],
+            ['immutable/imx-core-sdk-kotlin-jvm', '', False],
+            ['immutable/imx-core-sdk-swift', "The ImmutableX Core SDK Swift provides convenient access to the Immutable API's for applications written on the Immutabl", False],
+            ['immutable/imx-migration-contracts', '', False],
+            ['immutable/imx-unity-sdk', '', False],
+            ['immutable/imx-wallet-sdk-ios', '', False],
+            ['immutable/sweepstake_results', '', False],
+            ['immutable/ts-immutable-sdk', 'Immutable Typescript SDK', False],
+            ['immutable/unity-immutable-sdk', "Unity SDK for Immutable's products.", False],
+            ['immutable/unreal-immutable-sdk', 'Immutable Unreal SDK', False],
+            ['immutable/wallet-contracts', '', False],
+            ['immutable/zkevm-bridge-contracts', 'Smart contracts for the Immutable zkEVM native bridge', False],
+            ['immutable/zkevm-canonical-tokens', '', False],
         ]},
     'injectivefoundation': {
         "taken": '2026-12-20',
@@ -884,6 +982,25 @@ ORGS = {
             ['matter-labs/zksync-withdrawal-finalizer', 'zkSync 2.0 Withdrawal Finalizer', False],
             ['matter-labs/zkvyper-bin', 'Releases of the Vyper compiler for ZKsync.', False],
         ]},
+    'metisprotocol': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['MetisProtocol/metis-bridge-resources', 'Token list for Metis bridge', False],
+            ['MetisProtocol/metis-contract-template', 'Smart contract for Back to Skool live stream', False],
+            ['MetisProtocol/metis-networks', 'Metis network files', False],
+            ['MetisProtocol/metis-sdk', '', False],
+            ['MetisProtocol/metis-sequencer-contract', 'Ethereum smart contracts that power the Metis sequencer.', False],
+            ['MetisProtocol/metis-standard-bridge-token', '', False],
+            ['MetisProtocol/metis-testnet-token', '', False],
+            ['MetisProtocol/mvm', 'A hard fork of the Optimistic Ethereum protocol (optimism.io)', True],
+            ['MetisProtocol/nftbridge', '', False],
+            ['MetisProtocol/polis-sdk', '', False],
+            ['MetisProtocol/rMetis-contracts', 'Contracts for claiming rMetis token', False],
+            ['MetisProtocol/sdkdemo', '', False],
+            ['MetisProtocol/zkp', 'zk proof generation and verification based on MIPS', False],
+            ['MetisProtocol/zkp_L3_prover_L1_verifier', 'This repo will maintain proof generation and verifier codes written in rust and solidity', False],
+            ['MetisProtocol/zkp_fast_prover_verfier', 'This repo contains logics to make zkstark prover and verifier to be faster', False],
+        ]},
     'minaprotocol': {
         "taken": '2026-12-20',
         "repos": [
@@ -904,6 +1021,19 @@ ORGS = {
             ['monero-project/gitian.sigs', '', False],
             ['monero-project/guix.sigs', '', False],
             ['monero-project/monero', 'Monero: the secure, private, untraceable cryptocurrency', False],
+        ]},
+    'movement-network': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['movement-network/evm-rpc', '', False],
+            ['movement-network/homebrew-movement-cli', '', False],
+            ['movement-network/movement', 'The Movement Network is a Move-based L2 on Ethereum.', False],
+            ['movement-network/movement-networks', 'Files used to connect to the Movement Network.', False],
+            ['movement-network/movementswap-core', '', False],
+            ['movement-network/movemnt-dex-client', '', False],
+            ['movement-network/movemnt-dex-contracts', '', False],
+            ['movement-network/secure-signing', 'Secure signing APIs developed and used by Movement Labs.', False],
+            ['movement-network/x-chain-vm', 'An abstract VM', False],
         ]},
     'multiversx': {
         "taken": '2026-12-20',
@@ -1096,6 +1226,17 @@ ORGS = {
             ['oasisprotocol/testnet-faucet', '', False],
             ['oasisprotocol/wallet', 'Official non-custodial wallet for the Oasis Network.', False],
         ]},
+    'oasysgames': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['oasysgames/dino-runner-client', 'Dino Runner is a sample project which demonstrates how to create a simple browser game using blockchain functionality', False],
+            ['oasysgames/oasys-genesis-contract', 'Genesis Smart Contracts for Oasys Blockchain', False],
+            ['oasysgames/oasys-governance-contract', 'Contracts governing the Oasys ecosystem: A gradual transition from centralized governance by the Oasys Core Team to dece', False],
+            ['oasysgames/oasys-pos-cli', 'Command Line Tool for manage proof-of-stake of Oasys Blockchain', False],
+            ['oasysgames/oasys-validator', 'Validator for Oasys Blockchain', False],
+            ['oasysgames/opstack-message-relayer', 'Opstack message relayer developed using sdk', False],
+            ['oasysgames/p-oas-contract', 'Collateral-backed point OAS token contract on the OAS chain.', False],
+        ]},
     'offchainlabs': {
         "taken": '2026-12-20',
         "repos": [
@@ -1180,6 +1321,23 @@ ORGS = {
             ['paritytech/statement-store-tools', '', False],
             ['paritytech/substrate-runtime-upgrade', 'GitHub Action that upgrades runtime on substrate-based chains', False],
         ]},
+    'piplabs': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['piplabs/cdr-sdk', 'CDR SDK', False],
+            ['piplabs/circulation-supply-api', '', False],
+            ['piplabs/story', 'Official repo for the Story L1 consensus client, contracts, and associated tooling.', False],
+            ['piplabs/story-global-wallet', '', False],
+            ['piplabs/story-localnet', '', False],
+        ]},
+    'plumenetwork': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['plumenetwork/contracts', 'Monorepo for Plume contracts.', False],
+            ['plumenetwork/mystic-liquid-staking-contracts', '', False],
+            ['plumenetwork/nest-cli', '', False],
+            ['plumenetwork/plume-nitro', '', True],
+        ]},
     'qtumproject': {
         "taken": '2026-12-20',
         "repos": [
@@ -1220,6 +1378,34 @@ ORGS = {
             ['Quantova/qcore-mldsa-tron', 'QCore ML-DSA conformance package for TRON TIP-899, NIST FIPS 204, with an independent BouncyCastle cross check', False],
             ['Quantova/quantova-cli', 'The Quantova command line client. Post quantum accounts, signed transactions, contract deploy and call, and node queries', False],
             ['Quantova/slh-dsa-cryptol', 'Formally checked SLH-DSA Cryptol specification for the NSA Foundation framework', False],
+        ]},
+    'radixdlt': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['radixdlt/babylon-alphanet', '', False],
+            ['radixdlt/babylon-node', 'The Radix node, updated for Babylon. Embeds the Radix engine which lives at https://github.com/radixdlt/radixdlt-scrypto', False],
+            ['radixdlt/babylon-nodecli', 'Repo containing software to aid node runners', False],
+            ['radixdlt/babylon-wallet-android', '', False],
+            ['radixdlt/babylon-wallet-download-site', '', False],
+            ['radixdlt/babylon-wallet-ios', 'iOS wallet for Radix DLT.', False],
+            ['radixdlt/olympia-wallet', '', False],
+            ['radixdlt/python-core-client', '', False],
+            ['radixdlt/radix-connect-relay', '', False],
+            ['radixdlt/radixdlt-scrypto', 'Scrypto is the asset-oriented smart contract programming language of the Radix network. It allows you to quickly build s', False],
+            ['radixdlt/scrypto-challenges', 'Compete with other Scrypto devs and claim your place among the Scrypto champions', False],
+            ['radixdlt/scrypto-demos', 'The code used for the Scrypto webinars and demos.', False],
+            ['radixdlt/scrypto-starter', '', False],
+            ['radixdlt/signaling-server', 'WebRTC signaling server', False],
+            ['radixdlt/wallet-compatible-derivation', 'Library and CLI tool for generating Radix Babylon Accounts.', False],
+            ['radixdlt/wallet-sdk', 'The Wallet SDK for dApp developers building on Radix.', False],
+        ]},
+    'raofoundation': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['RaoFoundation/bittensor-subnet-template', 'Template Design for a Bittensor subnetwork', False],
+            ['RaoFoundation/btcli', 'Bittensor command line tool', False],
+            ['RaoFoundation/btwallet', '', False],
+            ['RaoFoundation/subtensor', 'Bittensor', False],
         ]},
     'ronin-chain': {
         "taken": '2026-12-20',
@@ -1341,6 +1527,18 @@ ORGS = {
             ['stellar/wallet-backend-client', 'Wallet backend client library', False],
             ['stellar/wallets-discord-bot', 'A bot to bring wallet related messages from Discord to Slack', False],
         ]},
+    'taikoxyz': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['taikoxyz/dao-cli', '', False],
+            ['taikoxyz/strapi', '', False],
+            ['taikoxyz/strapi-v2', '', False],
+            ['taikoxyz/taiko-client', "Taiko's client implementation in Go. 🔧", False],
+            ['taikoxyz/taiko-geth', 'An L2 execution engine implementation for the Taiko protocol.  🚚', True],
+            ['taikoxyz/taiko-proofs', 'Proof tracking for Taiko Alethia', False],
+            ['taikoxyz/takeoff-strapi', '', False],
+            ['taikoxyz/trailblazer-contracts', '', False],
+        ]},
     'tezos': {
         "taken": '2026-12-20',
         "repos": [
@@ -1454,6 +1652,29 @@ ORGS = {
             ['wavesplatform/waves-signature-adapter', '', False],
             ['wavesplatform/waves-zksnarks-sample', 'Testing zkSNARKs in Waves', False],
             ['wavesplatform/wx-websocket-api', '', False],
+        ]},
+    'worldcoin': {
+        "taken": '2026-12-20',
+        "repos": [
+            ['worldcoin/ampc-common', 'ampc-common repository', False],
+            ['worldcoin/message-bridge', 'Simple relay of end-to-end encrypted arbitrary payloads for World ID.', False],
+            ['worldcoin/orb-core', 'Rust binary responsible for signups on the orb', False],
+            ['worldcoin/orb-relay-messages', 'Message schemas for the relay service', False],
+            ['worldcoin/sbsigntools', 'Clone of https://git.kernel.org/pub/scm/linux/kernel/git/jejb/sbsigntools.git/ with support for AWS CloudHSM', False],
+            ['worldcoin/semaphore-airdrop-relayer', 'A server to relay zk-proofs to the Semaphore Airdrop contracts.', False],
+            ['worldcoin/signup-sequencer', 'signup-sequencer repository', False],
+            ['worldcoin/sqs-client', 'sqs-client repository', False],
+            ['worldcoin/terraform-datadog-kubernetes', 'Fork of kabisa/terraform-datadog-kubernetes (not maintained)', False],
+            ['worldcoin/walletkit', 'WalletKit enables wallets to use World ID.', False],
+            ['worldcoin/walletkit-swift', 'Swift mirror of @worldcoin/walletkit. Enables installation via Swift Package Manager.', False],
+            ['worldcoin/world-chain', 'World Chain monorepo', False],
+            ['worldcoin/world-id-contracts', 'Internal use. Smart contracts powering the World ID protocol and the Worldcoin app airdrops.', False],
+            ['worldcoin/world-id-proof-verification', 'world-id-proof-verification repository', False],
+            ['worldcoin/world-id-relay', 'Service to bridge World ID roots from Ethereum to various Layer 2s', False],
+            ['worldcoin/world-id-sign-in', 'Front-end application to support Sign in with World ID.', False],
+            ['worldcoin/world-id-utility-contracts', 'Contract utilities to be used with the World ID Protocol. These are satellite contracts for functionality beyond the Pro', False],
+            ['worldcoin/worldcoin-gift-contracts', 'worldcoin-gift-contracts repository', False],
+            ['worldcoin/worldcoin-grants-contracts', 'worldcoin-grants-contracts repository', False],
         ]},
     'xrplf': {
         "taken": '2026-12-20',
