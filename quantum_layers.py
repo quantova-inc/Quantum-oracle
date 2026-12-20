@@ -1,3 +1,28 @@
+# -*- coding: utf-8 -*-
+"""Every layer a chain has to carry before it is quantum secure, and the ladder
+each layer climbs.
+
+A chain is not quantum secure or not. It is a stack, and each layer of that
+stack holds its own keys, its own signatures and its own commitments. A chain
+can sign a user transaction with a lattice scheme and still elect its block
+producer with a classical VRF, still settle a bridge on a pairing, still
+commit its data with KZG. Reading only the signing scheme and calling the
+chain ready is the mistake this index exists to correct.
+
+So the stack is read layer by layer, from the keys that sign a payment to the
+keys that hold a node's transport open, and a layer counts only where the code
+that carries it is public and named. The position a chain takes on the index
+is the sum of what every layer has reached, weighted by how much of the chain
+falls if that layer breaks.
+
+Nothing here reads a claim, a roadmap post or a marketing page. A layer moves
+only on a commit, a pull request, a tagged release or a specification held in
+a public repository, and the record of that move is kept with its address so a
+reader can open it and check.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
 
 # The ladder every layer climbs. A layer sits on exactly one rung, and the rung
 # is the furthest point the public code shows it has reached.
@@ -14,6 +39,10 @@ STAGE_NAME = dict((n, s) for n, s, _ in STAGES)
 STAGE_WHAT = dict((n, w) for n, _, w in STAGES)
 TOP = 6
 
+# What each layer is, and what share of the chain goes with it. The weight is
+# the damage done if that layer alone stays classical while the rest moves, so
+# the keys that authorise a payment and the keys that order the chain carry
+# more than the keys that hold a connection open between two nodes.
 LAYERS = [
     {
         "id": "accounts",
@@ -95,9 +124,10 @@ LAYERS = [
         "what": "Light client proofs, threshold signatures and the keys that "
                 "release funds on the other side. The largest losses in this "
                 "industry have come through here already.",
-        "paths": ["bridge", "ibc", "light_client", "lightclient", "threshold",
-                  "mpc", "settlement", "relayer", "oracle", "gateway",
-                  "crosschain", "cross_chain", "peg"],
+        "paths": ["bridge", "ibc", "light_client", "lightclient", "lite_client",
+                  "liteclient", "lite-client", "threshold", "mpc",
+                  "settlement", "relayer", "oracle", "gateway",
+                  "crosschain", "cross_chain", "peg", "checkpoint"],
     },
     {
         "id": "transport",
@@ -136,6 +166,10 @@ LAYERS = [
 LAYER_BY_ID = dict((l["id"], l) for l in LAYERS)
 TOTAL_WEIGHT = sum(l["weight"] for l in LAYERS)
 
+# The primitives themselves. A name here in a chain's own code is the fact the
+# index is built on. The standardised schemes carry their NIST name and the
+# name the world still uses for them, because a repository will say Dilithium
+# years after the standard renamed it.
 PQ_PRIMITIVES = {
     "ml-dsa": {"family": "lattice", "std": "FIPS 204", "role": "signature",
                "alias": ["ml_dsa", "mldsa", "dilithium", "crystals-dilithium"]},
@@ -155,6 +189,10 @@ PQ_PRIMITIVES = {
                "alias": []},
     "sqisign": {"family": "isogeny", "std": "none", "role": "signature",
                 "alias": []},
+    # Families and candidates that were never searched for at all. Several are
+    # broken or withdrawn and are still worth finding, because a chain running
+    # SIKE is carrying a scheme that fell to a classical attack in 2022 and an
+    # index silent about it is not serving that chain's holders.
     "ntru": {"family": "lattice", "std": "none", "role": "encapsulation",
              "alias": ["ntruprime", "sntrup", "ntruhps", "ntruhrss"]},
     "saber": {"family": "lattice", "std": "none", "role": "encapsulation",
@@ -184,6 +222,17 @@ PQ_PRIMITIVES = {
                          "role": "encapsulation", "alias": ["mceliece"]},
 }
 
+# Quantum resistance does not only arrive as a named scheme. A proof system
+# built on hashes is resistant by construction, and the project building one
+# has no reason to write Dilithium anywhere in it. A STARK over FRI with a
+# Merkle commitment and a sponge hash rests on nothing Shor can take, and an
+# index looking only for NIST names scores it zero and reports a chain with a
+# fully post quantum proof system as having none.
+#
+# These are claimed only where the thing they imply is absent. A proof system
+# naming FRI and also naming a pairing curve is not resistant, it is a mixture,
+# and the pairing decides. So each construction carries the primitives that
+# would contradict it.
 PQ_CONSTRUCTIONS = {
     "stark": {"family": "hash", "what": "a proof system resting on hashes alone",
               "role": "proof", "contradicted_by": ["bn254", "bls12", "kzg", "groth16", "pairing"]},
@@ -203,6 +252,10 @@ PQ_CONSTRUCTIONS = {
                "role": "hash", "contradicted_by": []},
     "sponge": {"family": "hash", "what": "a hash construction",
                "role": "hash", "contradicted_by": []},
+    # Algorand's subset sum hash, which sits under its post quantum state
+    # proofs and is declared in its own go.mod. It was in no table here, so
+    # the chain furthest along on hash based signatures had the hash those
+    # signatures rest on go unread.
     "sumhash": {"family": "hash", "what": "a subset sum hash used under hash "
                                           "based state proofs",
                 "role": "hash", "contradicted_by": []},
@@ -222,9 +275,19 @@ PQ_CONSTRUCTIONS = {
                   "role": "hash", "contradicted_by": []},
 }
 
+# Where a construction is allowed to count. A hash based proof system really
+# does make the proof layer resistant, and a Merkle commitment really does
+# make a data commitment resistant. Hashing a message before signing it does
+# nothing for the signature, which is taken by the curve underneath it, so a
+# file using SHA3 must never read as post quantum work on an account layer.
+# Counting it everywhere inflated eight layers at once on the first run.
 CONSTRUCTION_LAYERS = {
     "stark": ["proofs", "da"],
     "fri": ["proofs", "da"],
+    # A merkle tree used as a commitment serves data availability. A merkle
+    # signature scheme is an account signature and a consensus signature, and
+    # restricting merkle to commitments discarded the one chain on this board
+    # actually running hash based signatures in production.
     "merkle": ["proofs", "da", "exposure", "accounts", "consensus"],
     "poseidon": ["proofs", "hash"],
     "rescue": ["proofs", "hash"],
@@ -253,6 +316,9 @@ CONSTRUCTION_ALIAS["shake128"] = "shake"
 CONSTRUCTION_ALIAS["shake256"] = "shake"
 
 
+# What a chain is standing on now. These are the schemes a quantum machine
+# takes, and finding one in a layer is what makes that layer classical rather
+# than simply unread.
 CLASSICAL_PRIMITIVES = {
     "secp256k1": "discrete log on an elliptic curve",
     "ed25519": "discrete log on an elliptic curve",
@@ -279,7 +345,13 @@ for _k, _v in PQ_PRIMITIVES.items():
 
 
 def stage_from_evidence(ev):
-    """The rung a layer sits on, decided only by what the evidence shows."""
+    """The rung a layer sits on, decided only by what the evidence shows.
+
+    The rule is mechanical so that two readers running it on the same evidence
+    reach the same rung. Where several pieces of evidence point at different
+    rungs the furthest one wins, because a chain that shipped to mainnet does
+    not go back to being a draft when someone opens a new issue.
+    """
     best = 0
     for e in ev:
         k = e.get("kind")
@@ -304,7 +376,14 @@ def stage_from_evidence(ev):
 
 
 def score(layers):
-    """The chain's position, out of a hundred."""
+    """The chain's position, out of a hundred.
+
+    Each layer contributes its weight scaled by how far up the ladder it has
+    climbed, so a chain carries a hundred only when every layer it has is on
+    by default. A layer that does not apply to a chain, a data availability
+    commitment on a chain that publishes no blobs, is taken out of the total
+    rather than counted as a failure.
+    """
     got = 0.0
     out_of = 0.0
     for l in LAYERS:
@@ -319,7 +398,13 @@ def score(layers):
 
 
 def headline_stage(layers):
-    """The one rung to print beside the chain's name."""
+    """The one rung to print beside the chain's name.
+
+    This is the furthest any counted layer has reached, which is how both of
+    the trackers this index is measured against present it. It is printed with
+    the lowest rung beside it, because the furthest layer alone flatters a
+    chain whose accounts are covered and whose bridge is not.
+    """
     vals = [st.get("stage", 0) for lid, st in layers.items()
             if not st.get("n/a") and lid in LAYER_BY_ID]
     if not vals:

@@ -1,5 +1,34 @@
+# -*- coding: utf-8 -*-
+"""A second reader, built to disagree with the first.
+
+Everything in this index so far was written by one hand, and a test written by
+the hand that wrote the bug tends to pass. Twenty six of them did, while forty
+three chains were being read wrong, because the test and the fault shared an
+assumption about how a scheme name is spelled.
+
+The answer used in aviation and in cryptographic certification is two
+implementations that must agree. Where they do, the finding stands. Where they
+differ, one of them is wrong and the finding is held back until it is known
+which. That is the only technique that reliably catches a fault neither the
+author nor their tests can see.
+
+So this file shares no code with the scanner. It reaches the file by a
+different route, over the raw host rather than through a clone. It matches by
+a different method, tokenising the source and comparing words rather than
+splitting identifiers and rejoining them. It recomputes the hash itself. It
+knows nothing about layers, scores or tiers, and it answers exactly one
+question for each claim the scanner made, which is whether that scheme really
+appears in that file at that commit.
+
+A disagreement is reported and never resolved here. Deciding which reader is
+right is a person's job.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
 import concurrent.futures as fut
-import hashlib, json, re, sys, urllib.request
+import hashlib, json, re, sys, time, urllib.request
+import quantum_cache as CACHE
 
 RAW = "https://raw.githubusercontent.com/%s/%s/%s"
 UA = {"User-Agent": "GLERX-quantum-verifier/1.0 (independent check)"}
@@ -22,9 +51,21 @@ SCHEMES = {
     "sqisign":  ["sqisign"],
 }
 
+# Words in the file that make a cryptographic reading of a name credible. The
+# scanner looks at two lines either side; this one looks at the whole file,
+# which is a different question and will sometimes give a different answer.
 CRYPTO = re.compile(r"sign|verif|key|signature|crypto|cipher|digest|hash|"
                     r"encapsulat|kem|scheme|proof|commit", re.I)
 
+# Tokenising rather than splitting. Every run of letters and digits in the
+# file becomes a word, punctuation and case are discarded, and a scheme is
+# present if its name is one of those words. ml_dsa, mlDsa, ML-DSA and
+# MLDSAVerify all reduce the same way, and realms never reduces to lms.
+# An identifier carries its underscores. Dropping them before the word is
+# formed turns ml_dsa into ml and dsa and loses the name entirely, which is
+# the fault that hid a whole chain from the scanner. This reader was written
+# fresh and made the same mistake on its first run, which is the clearest
+# argument there is for having two of them.
 WORD = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 CAMEL = re.compile(r"[A-Z]+(?![a-z])|[A-Z][a-z0-9]*|[a-z0-9]+")
 
@@ -84,14 +125,35 @@ def blob(text):
     return h.hexdigest()
 
 
-def fetch(repo, commit, path):
-    req = urllib.request.Request(RAW % (repo, commit, path), headers=UA)
-    with urllib.request.urlopen(req, timeout=30) as f:
-        return f.read().decode("utf-8", "replace")
+def fetch(repo, commit, path, tries=4):
+    """A file at a commit, retried, because one refusal is not an answer.
+
+    Nothing retried anywhere before this, and a measured two in three hundred
+    raw fetches fail outright. With a gate that withholds a whole chain on a
+    single unreachable receipt, that put a quarter of the board out of reach
+    on ordinary network weather rather than on anything about the chains.
+    """
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(RAW % (repo, commit, path), headers=UA)
+            with urllib.request.urlopen(req, timeout=30) as f:
+                return f.read().decode("utf-8", "replace")
+        except Exception as e:
+            last = e
+            time.sleep(min(8, 0.6 * (2 ** i)))
+    raise last
 
 
 def check(claim):
     """One claim from the scanner, answered without using any of its code."""
+    key = "%s|%s|%s|%s" % (claim.get("repo"), claim.get("commit"),
+                           claim.get("path"), claim.get("scheme"))
+    hit = CACHE.get("verify", key)
+    if hit is not None:
+        out = dict(claim)
+        out.update(hit)
+        return out
     out = dict(claim)
     out["agrees"] = None
     out["verifier"] = None
@@ -106,6 +168,9 @@ def check(claim):
     ok, why = present(claim.get("scheme"), claim.get("path"), text)
     out["verifier"] = why
     out["agrees"] = bool(ok)
+    CACHE.put("verify", key, {"agrees": out["agrees"], "verifier": why,
+                              "blob_recomputed": got,
+                              "blob_matches": out.get("blob_matches")})
     return out
 
 

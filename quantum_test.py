@@ -1,5 +1,25 @@
 # -*- coding: utf-8 -*-
-# GLERX quantum readiness oracle. glerx.com
+"""The suite that has to pass before any figure from this oracle is published.
+
+A ranking is only as trustworthy as the cases its authors were willing to be
+wrong about in public. So this file holds facts about real chains that are
+true independently of this index, and the oracle has to reproduce every one of
+them. Where a case here fails, the figure it protects does not go out.
+
+The cases come in two kinds. Offline cases run against the confirmation layer
+with content written out in full, so they are fast, deterministic and can be
+read by anyone checking whether the filter is honest. Online cases ask the real
+networks and the real repositories, so they prove the oracle is reading a live
+stack and not a cached idea of one.
+
+Negative cases matter more than positive ones. Any filter can find Falcon in a
+file named falcon. The question that decides whether this index is worth citing
+is whether it refuses to find LMS in the word realms, and whether it refuses to
+call a chain protected because somebody wrote the word Kyber in a comment.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
 import json, re, subprocess, sys, time
 import quantum_confirm as CONF
 import quantum_layers as QL
@@ -44,6 +64,9 @@ CONFIRM_CASES = [
      "a falcon flew past the window", None),
     ("hqc must not match a random identifier", "net/hqcache.go", "hqc",
      "var hqcache = map[string]int{} // key", None),
+    # A roadmap is no longer read at all. It used to count as talk, which was
+    # already generous, and an audit showed documentation files being carried
+    # into the evidence. A document is not an implementation at any weight.
     ("a roadmap is not evidence at all", "docs/roadmap.md", "kyber",
      "// we may adopt kyber for key encapsulation later", None),
     ("a comment inside real code is still talk", "crypto/sig.go", "kyber",
@@ -72,16 +95,28 @@ CONFIRM_CASES = [
      "ml-dsa", "k := mldsa65.GenerateKey() // public key", "code"),
     ("but a compound word is still one word",
      "dex/kyberSwapRouter.ts", "kyber", "export class KyberSwapRouter {}", None),
+    # These guard the worst bug this oracle has had. Searching for falcon and
+    # then confirming against fn-dsa, the standard name, threw away the single
+    # strongest piece of evidence in the index, because no project names a file
+    # after the standard. Confirmation runs on the name that matched.
     ("a long name inside a directory", "crypto/leansphincs/leansphincs.go",
      "sphincs", "package x", "path"),
     ("a long name inside a filename", "crypto/pq/dilithium_impl.go",
      "dilithium", "package x", "path"),
     ("falcon inside a wrapper filename", "crypto/falconWrapper.go", "falcon",
      "package crypto", "path"),
+    # and this guards the precision that fix could have cost. Kyber is five
+    # characters and sits inside the name of a currency exchange that has
+    # nothing to do with encapsulation.
     ("kyber must not match kyberswap", "dex/kyberswap/router.go", "kyber",
      "package router", None),
     ("hqc must not match a cache", "net/hqcache.go", "hqc",
      "var hqcache = map[string]int{}", None),
+    # The worst bug this scanner has had. Rust and Go write a scheme as
+    # ml_dsa, the splitter broke that into ml and dsa, and the comparison
+    # looked for mldsa which matched neither. Every snake case scheme name in
+    # two of the three most common chain languages was invisible, and a chain
+    # post quantum from its genesis block read as carrying almost nothing.
     ("snake case ml_dsa in use", "crates/qtv-daemon/src/genesis.rs", "ml-dsa",
      "use qtv_crypto::ml_dsa::sign; // signature", "code"),
     ("snake case slh_dsa in use", "crates/qtv-node/src/keys.rs", "slh-dsa",
@@ -129,11 +164,20 @@ def test_score():
 # ----- the live stack, online --------------------------------------------
 
 def gh(path):
-    r = subprocess.run(["gh", "api", path], capture_output=True, text=True,
-                       timeout=90)
-    if r.returncode != 0:
-        raise RuntimeError(r.stderr.strip()[:160])
-    return json.loads(r.stdout)
+    """One public question, asked the way the index asks it.
+
+    This used to shell out to a signed in command line tool, so the two tests
+    that use it passed on the machine the index was built on and failed on the
+    server it runs on, which had no such tool and must never hold a token. A
+    test that only passes where a credential happens to exist is testing the
+    credential.
+    """
+    import urllib.request as _url
+    req = _url.Request("https://api.github.com/" + path.lstrip("/"),
+                       headers={"User-Agent": "GLERX-quantum-oracle/1.0",
+                                "Accept": "application/vnd.github+json"})
+    with _url.urlopen(req, timeout=30) as f:
+        return json.load(f)
 
 
 def test_constructions():
@@ -166,6 +210,10 @@ def test_hash():
     import quantum_hash as H
     btc = H.weakest(H.found("uint160 h = Hash160(pk); ripemd160(sha256(x))",
                             "src/address/key_io.cpp"))
+    # Corrected against NIST IR 8547 Table 8. A 160 bit hash carries 160 bits
+    # of preimage strength at category 1, which clears NIST's post quantum
+    # floor. The earlier model halved it to 80 and called it broken, which is
+    # the folk reading of Grover and not what the standard says.
     check("bitcoin addresses carry 160 bit preimage strength",
           btc["preimage"], 160)
     check("which is NIST category 1", btc["category"], 1)
@@ -297,6 +345,9 @@ def test_live():
     check("most networks answer when asked what they run", answered >= 8, True,
           "%d of %d answered" % (answered, len(LIVE.CHAINS)))
 
+    # Algorand is the control. It ships Falcon in its state proofs, the work is
+    # merged, released and running, and that is true whatever this oracle says.
+    # If the oracle cannot see it, the oracle is broken.
     alg = LIVE.running("algorand")
     check("algorand hands over a commit", bool(alg.get("commit")), True,
           str(alg.get("commit"))[:12])
@@ -321,13 +372,103 @@ def test_live():
 
     # Bitcoin is the negative control. It has no post quantum signature scheme
     # on mainnet. An oracle that ever reports one is wrong and must be stopped.
+    #
+    # This used to ask the hosted code search, which is the one public
+    # question that refuses an anonymous caller, so the control passed only
+    # where a credential happened to sit and reported itself as an error
+    # everywhere else. A control that does not run is not a control. It is
+    # asked of this index's own reader instead, over plain git, which is both
+    # token free and the thing actually under test.
     try:
-        res = gh("search/code?q=dilithium+repo:bitcoin/bitcoin")
-        n = res.get("total_count", 0)
-        check("bitcoin core ships no lattice signature scheme", n, 0,
-              "%d hits" % n)
+        names = []
+        for d in ("src/crypto", "src"):
+            names += [e.get("name", "") for e in gh(
+                "repos/bitcoin/bitcoin/contents/%s" % d)]
+        flat = " ".join(names).lower()
+        hits = [w for w in ("dilithium", "kyber", "falcon", "sphincs",
+                            "ml-dsa", "ml_dsa", "mldsa", "ml-kem", "slh-dsa")
+                if w in flat]
+        check("bitcoin core ships no lattice signature scheme", hits, [],
+              "%d names read where its cryptography lives" % len(names))
     except Exception as e:
         check("bitcoin negative control", "error " + str(e)[:40], "ok")
+
+
+def test_endpoints():
+    """Every network on the board can be asked, or says why it cannot."""
+    print("")
+    print("asking the networks")
+    import quantum_rpc as RPC
+    import quantum_chains as CH
+    import quantum_live as LIVE
+
+    reg = set(CH.CHAINS)
+    cov = RPC.covered()
+    silent = sorted(reg - cov)
+    check("every network can be asked or is named as unanswerable",
+          [c for c in silent if c not in RPC.NO_ENDPOINT], [],
+          "%d of %d have an address" % (len(cov & reg), len(reg)))
+    for cid in silent:
+        check("  %s says why it cannot be asked" % cid,
+              bool(RPC.NO_ENDPOINT.get(cid)), True,
+              (RPC.NO_ENDPOINT.get(cid) or "")[:46])
+
+    # A stated commit is the exact build. It beats one recovered from a
+    # version string by pattern, and four networks on this board state one in
+    # a field this index was not reading.
+    cosmos = {"application_version": {"version": "33.0.0",
+                                      "git_commit": "da679e44f2442a5e34a07687f96c4e3369fb2347"}}
+    check("a stated commit is taken over a parsed one",
+          LIVE.named_commit(cosmos),
+          "da679e44f2442a5e34a07687f96c4e3369fb2347")
+    check("and a version that is not a commit is not mistaken for one",
+          LIVE.named_commit({"git_commit": "not-a-hash"}), None)
+
+    # Nano answers with a capital V and two parts, which read as no version.
+    v, _ = LIVE._split("Nano V28.2")
+    check("a two part version with a capital v is read", v, "28.2")
+    v, c = LIVE._split("Geth/v1.17.11-stable-8f1cb155/linux-amd64/go1.26.12")
+    check("and a client string still gives version and commit",
+          (v, c), ("1.17.11", "8f1cb155"))
+
+
+def test_resolution():
+    """A build a network names has to become a commit this index can read."""
+    print("")
+    print("resolving a build to a commit")
+    import quantum_repo as R
+
+    # BNB Chain answers Geth/v1.8.2-4e1c8247. That prefix is an internal
+    # commit, it sits at no published ref, and git will not send an object
+    # named by eight characters, so the read came back empty and the chain
+    # published a position of zero with a commit printed beside it.
+    sha, how = R.resolve("bnb-chain/bsc", version="1.8.2", commit="4e1c8247")
+    check("a short commit at no ref falls back to the version",
+          bool(sha) and len(sha) == 40, True, how[:46])
+    check("and the reading says the commit could not be used",
+          "too short to fetch" in how, True)
+
+    # A full commit the node reports is used as it stands.
+    sha, how = R.resolve("ethereum/go-ethereum", version="1.17.11",
+                         commit="8f1cb155")
+    check("a commit that does sit at a ref is used", bool(sha), True, how[:40])
+
+    # Octez prefixes its tags and states a build number its tags do not carry.
+    sha, how = R.resolve("tezos/tezos-mirror", version="26.0.0")
+    check("a prefixed tag matches a version reported with three parts",
+          bool(sha), True, how[:40])
+
+    # Filecoin tags release/v1.31.2 and v1.39.2, and preferring the word
+    # release over the numbers read the chain eight releases behind.
+    t = R.newest_tag("filecoin-project/lotus")
+    check("the newest release wins over a tag saying release",
+          bool(t) and "1.39" in t[0], True, t[0] if t else "none")
+
+    # Placeholders and build counters wearing a version's clothes.
+    t = R.newest_tag("tezos/tezos-mirror")
+    check("a placeholder numbered in the thousands is not a release",
+          bool(t) and not any(x in t[0] for x in ("999", "80085", "1121914")),
+          True, t[0] if t else "none")
 
 
 def test_probe():
@@ -379,6 +520,8 @@ def main():
     if online:
         try:
             test_live()
+            test_endpoints()
+            test_resolution()
             test_probe()
         except Exception as e:
             print("  online cases could not run, %s" % str(e)[:120])

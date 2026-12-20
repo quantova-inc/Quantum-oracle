@@ -1,4 +1,25 @@
-import io, json, os, sys, time
+# -*- coding: utf-8 -*-
+"""The oracle behind the quantum readiness index.
+
+It joins the two halves every other ranking leaves apart. One half is the
+public source, read at the commit a network is running. The other is the
+network itself, asked what it is running at this moment. A finding counts only
+where both agree, so a scheme merged last week and absent from the build
+mainnet runs is recorded as merged and not as protecting anyone.
+
+Nothing here needs an account. Public source is read over plain git, which has
+no quota and no credential, so this file can be published and run by anybody
+against the same networks and reach the same figures. That is the point. A
+ranking nobody can reproduce is a ranking nobody should cite.
+
+Every figure carries the address it came from, down to the hash of the blob
+that was read, so a reader who doubts a position can open it and see what the
+oracle saw.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
+import io, json, os, re, sys, time
 import quantum_layers as QL
 import quantum_repo as R
 import quantum_probe as P
@@ -26,6 +47,11 @@ import quantum_network as NET
 
 OUT = os.environ.get("QO_OUT", "quantum.json")
 
+# The schemes a quantum machine breaks. These are looked for with the same
+# care as the post quantum ones, because a chain that has moved its signatures
+# and left ed25519 holding its node handshake has not moved. Finding where
+# classical cryptography survives inside a stack that advertises itself as
+# protected is the part of this index nobody else publishes.
 CLASSICAL_TERMS = ["secp256k1", "secp256r1", "ed25519", "sr25519", "ecdsa",
                    "schnorr", "bls12-381", "bls12_381", "bn254", "bn128",
                    "rsa", "kzg", "groth16", "x25519", "p256"]
@@ -36,9 +62,17 @@ for _k, _v in sorted(QL.PQ_PRIMITIVES.items()):
         if _t not in TERMS:
             TERMS.append(_t)
 
+# A construction is resistant by its shape rather than by its name, so it is
+# looked for separately and only counted where nothing in the same file
+# contradicts it. A prover naming FRI beside a pairing curve is a mixture and
+# the curve decides.
 CONSTRUCTION_TERMS = sorted(QL.CONSTRUCTION_ALIAS)
 
 
+# A repository can name the layer by itself. A dependency called QVM is the
+# contract layer whatever its files are called, and one called QRC-CONSENSUS
+# is consensus. This is read only where the file's own path says nothing,
+# because the file is the better evidence where it speaks.
 REPO_LAYER = (
     ("qvm", "contracts"), ("vm", "contracts"), ("evm", "contracts"),
     ("consensus", "consensus"), ("qrc", "consensus"), ("beacon", "consensus"),
@@ -50,7 +84,14 @@ REPO_LAYER = (
 
 
 def layer_of(path, repo=None):
-    """Which layer of the stack a file belongs to."""
+    """Which layer of the stack a file belongs to.
+
+    The file's own path decides where it can. Where it cannot, the repository
+    the file came from decides, because a chain that keeps its virtual machine
+    in a repository called QVM has told us which layer that code serves. A
+    file that neither can place is left unplaced and counted, rather than
+    pushed onto a layer it may not belong to.
+    """
     p = path.lower()
     best = None
     for l in QL.LAYERS:
@@ -65,6 +106,12 @@ def layer_of(path, repo=None):
     for frag, lid in REPO_LAYER:
         if frag in r:
             return lid
+    # A file sitting in a cryptography directory with nothing else to place it
+    # is a signing primitive, because that is what those directories hold. A
+    # quarter of every finding was landing on no layer at all and the sample
+    # was Ed25519, secp256k1 and the key classes beside them.
+    if re.search(r"(^|/)(crypto|cryptography|crypt|primitives|cipher)[a-z0-9_]*(/|$)", p):
+        return "accounts"
     return None
 
 
@@ -99,6 +146,9 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
                              "line": why.get("line")})
             else:
                 rejected += 1
+        # which parameter set, because ml-dsa-44 and ml-dsa-87 are two NIST
+        # categories apart and an index naming only the scheme says they are
+        # the same thing
         if body is None:
             body = R.slurp(full) or ""
         for pk, pv in PAR.read(body, rel).items():
@@ -118,6 +168,9 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
                 "path": rel, "repo": repo, "commit": sha,
                 "url": R.permalink(repo, sha, rel)})
 
+        # every hash the file names, with its length, so the layer is measured
+        # rather than counted. A chain hashing its addresses to 160 bits has
+        # 80 bits against Grover whatever it signs with.
         if body is None:
             body = R.slurp(full) or ""
         for hk, hv in HASH.found(body, rel).items():
@@ -174,6 +227,11 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
             top2 = max(built, key=lambda b: b["weight"])
             kept.append({
                 "path": rel, "layer": lid,
+                # Held apart from schemes. Writing a Merkle tree into the same
+                # field as a lattice signature made every one of Bitcoin's
+                # findings read as post quantum work, which trips the negative
+                # control and withholds Bitcoin, Litecoin and Zcash with the
+                # message that this reader is wrong. It was right.
                 "schemes": [],
                 "constructions": sorted(set(b["scheme"] for b in built)),
                 "confirmed": built, "ground": top2["ground"],
@@ -201,6 +259,9 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
             continue
         order = {"path": 3, "dependency": 3, "code": 2, "comment": 1}
         top = max(hits, key=lambda h: order.get(h["ground"], 0))
+        # A file that exercises the code rather than being the code counts for
+        # less. This was written, published as working, and called by nothing,
+        # so every test file kept full weight and read as running on mainnet.
         for _h in hits:
             _h["weight"] = CONF.CTX.weight_for(rel, _h["weight"])
         top["weight"] = CONF.CTX.weight_for(rel, top["weight"])
@@ -211,7 +272,16 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
             "strength": top["weight"],
             "in_running_build": True,
             "classical": [l["scheme"] for l in legacy],
+            # the commit of the repository this file is in, which is not the
+            # chain's commit once the stack is being read. Recording the
+            # chain's commit against a file in another repository produced
+            # addresses that resolve nowhere, and a receipt that cannot be
+            # opened is worth nothing at all.
             "repo": repo, "commit": sha, "origin": origin or "node",
+            # the hash git itself would give this file, so a reader verifies
+            # against the repository rather than against anything this index
+            # invented. Without it a receipt cannot be checked and is worth
+            # nothing, which is the whole purpose of carrying one.
             "blob": RC.blob_hash(body or ""),
             "url": R.permalink(repo, sha, rel, top.get("line")),
         })
@@ -219,7 +289,17 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
 
 
 def read_stack(repo, sha, head, tree_size=None):
-    """The node, its pinned dependencies, and the rest of the stack the chain publishes."""
+    """The node, its pinned dependencies, and the rest of the stack the chain
+    publishes.
+
+    A node holds a node. The signing kit, the virtual machine, the contract
+    compiler and the primitives all live in repositories of their own, and
+    reading only the node reported chains with no key handling and no contract
+    verification when both were sitting in a repository beside it. Each one is
+    read, and where a file's own path cannot place it the repository's role
+    does, because a repository called QVM serves the contract layer whatever
+    its files are named.
+    """
     kept, rejected, extra = read_source(repo, sha, head, tree_size)
     seen = {repo.lower()}
     for d in extra:
@@ -228,6 +308,9 @@ def read_stack(repo, sha, head, tree_size=None):
     try:
         rows = STACK.org_repos(STACK.org_of(repo))
     except LookupError as e:
+        # The stack could not be listed, so what follows is a partial read and
+        # has to be marked as one rather than published as a complete reading
+        # of a chain that simply has little.
         rows, degraded = [], str(e)[:140]
     except Exception as e:
         rows, degraded = [], "the organisation listing failed, %s" % str(e)[:90]
@@ -251,7 +334,19 @@ def read_stack(repo, sha, head, tree_size=None):
             k2, r2, _root = scan_tree(rp, t[1], head2, len(paths2),
                                       origin="stack")
             for e in k2:
+                # A primitives library serves every layer built on it. Q-Crypto
+                # carries the signing, the key derivation and the hashing, and
+                # filing all of it under the first of those left key exposure
+                # and hash strength reading classical on a chain that has both.
+                # Where the file's own path names a layer that wins, and where
+                # it does not the file counts for every layer its repository
+                # serves.
                 if e.get("construction"):
+                    # A construction already knows which layers it protects,
+                    # and overwriting that with the repository's role moved a
+                    # SHA3 call in a signing kit onto the account layer, which
+                    # is the eight layer inflation this index already fixed
+                    # once and then reintroduced from a different direction.
                     continue
                 own = layer_of(e["path"])
                 if own:
@@ -271,7 +366,14 @@ def read_stack(repo, sha, head, tree_size=None):
 
 
 def read_source(repo, sha, head, tree_size=None):
-    """The node, and the repositories it keeps its cryptography in."""
+    """The node, and the repositories it keeps its cryptography in.
+
+    A node repository is rarely where the signing happens, so the manifests in
+    it are read for the libraries the chain publishes itself, and each of those
+    is scanned at the commit the chain pins it to. Evidence carries which
+    repository it came from, because a reader checking a position needs to know
+    whether the work is in the node or in a crate beside it.
+    """
     kept, rejected, root = scan_tree(repo, sha, head, tree_size, origin="node")
     node_root = root
     extra = []
@@ -358,10 +460,20 @@ def scan(cid, verbose=True):
         def pick(ans):
             raw = LIVE._pick(None, ans)
             v, c = LIVE._split(raw)
-            if isinstance(ans, dict) and isinstance(ans.get("git_hash"), str):
-                c = ans["git_hash"].lower()
+            # A commit the network stated outright beats one parsed out of a
+            # version string. This read one such field and the Cosmos networks
+            # name a different one, so three chains that hand over their exact
+            # build had the commit thrown away and a version guessed instead.
+            named = LIVE.named_commit(ans)
+            if named:
+                c = named
             return v, c, raw
         pr = P.ask_all(cid, pick)
+        # Where no operator is listed for cross checking, the network is still
+        # asked on its own public address. Sixty one of these were written down
+        # and never connected, so fifty one chains read as having no network at
+        # all and the gate withheld every one of them. One answer is weaker
+        # evidence than three agreeing, and it is far stronger than none.
         if not pr.get("answered"):
             got = RPC.answers(cid)
             if got.get("ok"):
@@ -382,6 +494,10 @@ def scan(cid, verbose=True):
         rec.update({"version": pr.get("version"), "operators": pr.get("answered"),
                     "agree": pr.get("agree"), "split": pr.get("split"),
                     "spread": pr.get("spread"), "discarded": pr.get("discarded")})
+        # A network that answered is a network that is running, whether or not
+        # it was willing to say which build. Bitcoin is read through a survey
+        # of its nodes and names no version at all, and treating that as no
+        # network put the oldest chain in the index on the bottom tier.
         rec["tier"] = "mainnet" if (pr.get("answered") or 0) > 0 else "none"
         rec["operators"] = pr.get("answered")
         rec["named_build"] = bool(pr.get("version") or pr.get("commit"))
@@ -398,6 +514,12 @@ def scan(cid, verbose=True):
         try:
             resolved, how = R.resolve(repo, version=rec["version"], commit=sha)
             if not resolved:
+                # The network answers but will not say which build it runs, so
+                # the newest release is read instead and the chain is marked as
+                # unpinned. That caps every layer below mainnet, because code a
+                # project published is not proof of code a network is running.
+                # A chain that starts publishing its build commit is pinned on
+                # the next pass with no change here.
                 newest = R.newest_tag(repo)
                 if newest:
                     resolved, how = newest[1], (
@@ -441,6 +563,9 @@ def scan(cid, verbose=True):
         stage = 5 if best >= 1.0 else 4 if best >= 0.8 else 2
         if not rec["build_pinned"]:
             stage = min(stage, 3)
+        # The published model shipped a ladder this code never consulted, so
+        # a reader holding the receipts and the model could not reach the same
+        # number. The rung now comes from the ladder that is published.
         ladder = QL.stage_from_evidence(
             [{"kind": "release" if e.get("in_running_build") else "merged"}
              for e in evs if e.get("schemes")])
@@ -456,6 +581,12 @@ def scan(cid, verbose=True):
         stages.setdefault(l["id"], {"stage": 0, "files": 0, "live_files": 0,
                                     "strength": 0, "classical": [],
                                     "classical_files": 0})
+    # The signing kit decides what reaches the chain. A node that can verify a
+    # lattice signature protects nobody if every wallet calls a library that
+    # can only produce an elliptic curve one, so the account layer is held to
+    # the strongest kit the network can actually be reached through. A chain
+    # offering a post quantum kit beside a classical one keeps the better of
+    # the two, because a user who wants protection can have it.
     try:
         kits = json.load(io.open("quantum_sdks.json", encoding="utf-8"))["kits"]
     except Exception:
@@ -465,6 +596,11 @@ def scan(cid, verbose=True):
         rec["sdk_ceiling"] = ceiling
         rec["sdk_note"] = why
         if ceiling is None:
+            # Thirty three of sixty two chains had no kit read, and an
+            # unknown ceiling left them uncapped while every chain that was
+            # checked got cut. Being unexamined must never outscore being
+            # examined, so an unknown kit caps at what a classical one would
+            # until somebody reads it.
             for lid in ("accounts", "recovery"):
                 st = stages.get(lid)
                 if st and st.get("stage", 0) > 3:
@@ -482,6 +618,9 @@ def scan(cid, verbose=True):
                 if not st:
                     continue
                 before = st.get("stage", 0)
+                # round() is not a ceiling. Four times eight tenths gave
+                # three and five gave four, so a cap of eighty percent was
+                # sometimes a cap of sixty.
                 import math as _m
                 st["stage"] = int(_m.floor(before * ceiling))
                 st["capped_by_sdk"] = True
@@ -531,6 +670,10 @@ def scan(cid, verbose=True):
                                    category_note=psum["why"],
                                    lowest_category=psum["lowest_category"])
 
+    # Every crossing this network can be reached through, read as its own
+    # stack. A chain can move its own signatures and still be reachable
+    # through a committee holding elliptic curve keys, and its holders are
+    # protected by the weaker of the two.
     cross = BR.for_chain(cid)
     rec["bridges"] = cross
     if cross:
@@ -547,6 +690,12 @@ def scan(cid, verbose=True):
                                      scheme=worst["scheme"],
                                      url=worst["url"])
 
+    # Both sides of every layer, each cited to the file it came from. A chain
+    # is not a single number. It carries work that protects it and
+    # cryptography that does not, often on the same layer, and netting the two
+    # into one figure hides the thing a reader most needs to see. So the
+    # strong side and the weak side are published side by side with their
+    # addresses, and the figure is only a summary of what is shown.
     for lid, st in stages.items():
         strong, weak = [], []
         for e in rec["evidence"]:
@@ -575,6 +724,10 @@ def scan(cid, verbose=True):
     rec["stage"], rec["stage_name"] = hi, QL.STAGE_NAME[hi]
     rec["weakest"], rec["weakest_name"] = lo, QL.STAGE_NAME[lo]
 
+    # Remembered only once the whole reading is done, so a carried tier is
+    # backed by a commit that resolved rather than by a bare endpoint reply.
+    # It ran two hundred and sixty lines earlier, which is why every one of
+    # the fifty seven stored entries carried a running_commit of None.
     if not carried and rec.get("tier") not in (None, "", "none"):
         MEM.remember(_MEM, cid, rec)
 
@@ -630,6 +783,9 @@ def main(argv):
                 r["age_days"] = (today - datetime.date.fromisoformat(r["genesis"])).days
             except Exception:
                 pass
+    # The coverage figure had a module, a band and a mark, and no caller.
+    # It was being recomputed in the page's javascript instead, so the number
+    # a reader saw was never the number this index had calculated.
     for rec in rows:
         try:
             n, why = ACC.score(rec)
@@ -654,6 +810,13 @@ def main(argv):
                   for e in (rec.get("evidence") or [])
                   for sch in (e.get("schemes") or [])]
             if rs:
+                # The cap used to be sixty while the gate demands every
+                # published finding be checked, so the sixteen largest
+                # networks were unpublishable on arithmetic alone whatever the
+                # second reader found. Tezos publishes four hundred and fifty
+                # four findings and Hedera six hundred and fifteen. Either the
+                # cap goes or those chains never appear, and a figure nobody
+                # checked is not one this index should carry, so the cap goes.
                 res = VER.run(rs, workers=8)
                 rec["crosscheck"] = VER.report(res)
                 rec["crosscheck"]["submitted"] = len(rs)
@@ -674,8 +837,18 @@ def main(argv):
                      "sovereignty_axes": ["node", "vm", "language", "sdk"]},
            "by": rows}
     MEM.save(_MEM)
-    io.open(OUT, "w", encoding="utf-8").write(
-        json.dumps(doc, ensure_ascii=False, indent=1))
+    # Written beside the live file and moved into place in one step, because
+    # this path is served to the public while it is being written. A reader
+    # who arrived halfway through an in place write of nineteen megabytes was
+    # handed truncated JSON, which is a wrong answer from an index whose only
+    # claim is that it is never wrong. A rename on one filesystem is atomic,
+    # so a reader gets the previous index or the new one and never a piece.
+    part = OUT + ".part"
+    with io.open(part, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(doc, ensure_ascii=False, indent=1))
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(part, OUT)
     print("")
     print("wrote %s, %d networks in %.1fs" % (OUT, len(rows), time.time() - t0))
     return 0

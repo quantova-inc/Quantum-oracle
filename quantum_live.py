@@ -1,3 +1,37 @@
+# -*- coding: utf-8 -*-
+"""What the network is actually running, asked of the network itself.
+
+Every other ranking of quantum readiness is built on what a project says about
+itself, on a roadmap page, a blog post or a press release. This one refuses all
+of it. A chain moves on this index only when the code that carries the work is
+the code the network is running at the moment the file is written.
+
+That is a chain of four proofs and a layer has to pass all of them before it
+counts as live.
+
+First the network is asked what version it runs. Most of them answer with a
+version string and a good number answer with the exact commit, because a node
+is built from a commit and says so.
+
+Second that version is resolved to a commit in the public repository, through a
+release tag where the node gives only a tag.
+
+Third the tree of that commit is read and the work has to be present in it. A
+pull request merged last week is not running anywhere if the network is still
+on a build from March, and this is the step where that chain of reasoning
+breaks for most of the projects that claim readiness.
+
+Fourth, where the chain gates a feature behind a fork height or a feature flag,
+the chain is asked whether the gate is open. Code that ships switched off is
+code that protects nobody.
+
+A layer that passes all four is live. A layer whose work is merged but absent
+from the running build stops below mainnet no matter how finished the work is.
+Nothing is taken on trust and nothing is inferred from a claim.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
 import json, re, urllib.request, urllib.error
 
 UA = {"User-Agent": "GLERX-quantum-oracle/1.0 (reference index, glerx.com)"}
@@ -29,10 +63,45 @@ def _rpc(url, method, params=None):
     return r.get("result") if isinstance(r, dict) else r
 
 
+# A commit is forty hex characters and a short one is seven or more. A node that
+# puts one in its version string is handing over the strongest proof there is,
+# so it is pulled out wherever it appears.
+# A commit is forty hex characters and a short one is seven or more. A node
+# built from a commit usually says so, either after its version or inside
+# brackets, and that is the strongest proof this reader can be handed. A run of
+# plain digits is a version fragment rather than a commit, so a commit has to
+# carry at least one letter.
 HEX = re.compile(r"(?<![0-9a-zA-Z])([0-9a-f]{7,40})(?![0-9a-zA-Z])")
 # only the numeric core of the version is taken, because the part after it is
 # very often the commit and must stay free to be read as one
-CORE = re.compile(r"\bv?(\d+\.\d+\.\d+(?:\.\d+)?)")
+# Three numbers and a lower case v was too narrow by exactly two networks.
+# Nano answers "Nano V28.2", which has a capital letter and two parts, so it
+# read as a network running nothing at all.
+CORE = re.compile(r"\bv?(\d+\.\d+(?:\.\d+){0,2})", re.I)
+
+
+# Where a network states the commit outright rather than leaving it inside a
+# version string. A stated commit is better evidence than a parsed one and is
+# taken ahead of it, and the Cosmos networks on this board all state one.
+NAMED_COMMIT = (("git_hash",), ("application_version", "git_commit"),
+                ("default_node_info", "git_commit"), ("git_commit",),
+                ("release_info", "image_tag"))
+
+
+def named_commit(ans):
+    """The commit a network named itself, where it named one."""
+    if not isinstance(ans, dict):
+        return None
+    for path in NAMED_COMMIT:
+        cur = ans
+        for k in path:
+            if not isinstance(cur, dict) or k not in cur:
+                cur = None
+                break
+            cur = cur[k]
+        if isinstance(cur, str) and re.fullmatch(r"[0-9a-f]{7,40}", cur.lower()):
+            return cur.lower()
+    return None
 
 
 def _split(raw):
@@ -49,6 +118,9 @@ def _split(raw):
     return ver, commit
 
 
+# How each network is asked. The repository is where the answer has to be
+# resolved to a commit, and it is the repository the node itself is built from
+# rather than a documentation or website repository.
 CHAINS = {
     "ethereum": {
         "name": "Ethereum", "sym": "ETH", "layer": 1,
@@ -121,13 +193,41 @@ def _pick(cid, ans):
         return ans
     if not isinstance(ans, dict):
         return str(ans)
+    # Octez states its version in three numbered fields rather than a string.
+    # Taken apart by path the first one found was build, which is nearly
+    # always zero, so Tezos read as running version zero and fell back to the
+    # newest tag, and that project's tag space holds placeholders numbered in
+    # the tens of thousands.
+    vd = ans.get("version")
+    if isinstance(vd, dict) and "major" in vd:
+        return "%s.%s.%s" % (vd.get("major", 0), vd.get("minor", 0),
+                             vd.get("build", 0))
+    # Where each shape keeps what it is running. A path that is not listed
+    # here falls through to the whole answer serialised as text, and a version
+    # was then recovered from it by pattern alone. That worked often enough to
+    # hide that it was working by accident, and on the networks added to this
+    # board most recently it recovered a block height or a chain id and read it
+    # as a version. Each shape below was asked before it was written down.
     for path in (("solana-core",), ("version", "build"), ("version",),
                  ("git_hash",), ("build_version",), ("core_version",),
                  ("application_version", "version"),
                  ("default_node_info", "version"),
                  ("info", "build_version"), ("result", "info", "build_version"),
                  ("genesis",), ("build",), ("configNodeInfo", "codeVersion"),
-                 ("node_info", "version")):
+                 ("node_info", "version"),
+                 # the Ethereum spelling, which answers with the client string
+                 # directly and was being read out of a serialised dictionary
+                 ("result", "version"), ("result",),
+                 # Radix states the build its gateway was made from
+                 ("release_info", "release_version"),
+                 # Nano names the node rather than a version field
+                 ("node_vendor",),
+                 # Fuel answers a graph query
+                 ("data", "nodeInfo", "nodeVersion"),
+                 # Filecoin spells it with a capital, and reading the whole
+                 # answer as text instead recovered the 2.0 out of the
+                 # jsonrpc field and published it as the version Filecoin runs
+                 ("result", "Version")):
         cur = ans
         ok = True
         for k in path:

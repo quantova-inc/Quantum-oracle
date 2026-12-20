@@ -1,6 +1,6 @@
 # What a pass rebuilds every time it runs
-quantum.json
-quantum_scanned.json
-quantum_memory.json
-__pycache__/
 *.pyc
+__pycache__/
+quantum.json
+quantum_memory.json
+quantum_scanned.json

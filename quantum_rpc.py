@@ -1,3 +1,24 @@
+# -*- coding: utf-8 -*-
+"""A public endpoint for every network on the board.
+
+A chain that cannot be asked what it is running cannot be placed, and a chain
+that cannot be placed shows a dash on every layer. Forty nine of the sixty two
+networks here were in that state for no better reason than that nobody had
+written their address down.
+
+Every endpoint below is public, free and documented by the project itself.
+Nothing here needs a key, an account or a plan. That is what the open part of
+open source is for, and an index that leaves a chain unread while its node is
+answering questions all day has no excuse.
+
+Networks are grouped by the shape of the question rather than by the chain,
+because an Ethereum compatible node answers web3_clientVersion whoever runs
+it, a Cosmos node answers on a rest path, and a Substrate node answers
+system_version. Three shapes cover most of the board.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
 
 # Ethereum compatible, asked over JSON-RPC for the client string
 EVM = {
@@ -25,6 +46,21 @@ EVM = {
   "zksync":    "https://mainnet.era.zksync.io",
   "berachain": "https://rpc.berachain.com",
   "vechain":   "https://mainnet.vechain.org",
+  # Added after a count showed twenty seven of the eighty eight networks on
+  # this board could not be asked what they run at all. A chain nobody can ask
+  # has no confirmed running build, so it was unplaced and withheld, and the
+  # reader saw a gap where the reason belonged. Each address below was asked
+  # before it was written here and answered with a client string.
+  "taiko":      "https://rpc.mainnet.taiko.xyz",
+  "metis":      "https://andromeda.metis.io/?owner=1088",
+  "immutable":  "https://rpc.immutable.com",
+  "ronin":      "https://api.roninchain.com/rpc",
+  "worldchain": "https://worldchain-mainnet.g.alchemy.com/public",
+  "story":      "https://mainnet.storyrpc.io",
+  "plume":      "https://rpc.plume.org",
+  "oasys":      "https://rpc.mainnet.oasys.games",
+  "monad":      "https://rpc.monad.xyz",
+  "hyperliquid":"https://rpc.hyperliquid.xyz/evm",
 }
 
 # Cosmos SDK, asked over REST for the node info document
@@ -33,11 +69,17 @@ COSMOS = {
   "injective": "https://sentry.lcd.injective.network",
   "celestia":  "https://celestia-rest.publicnode.com",
   "sei":       "https://sei-rest.publicnode.com",
+  # These three answer with a name, a version and the git commit the build was
+  # made from, which is the whole of the first half of the proof in one reply.
+  "osmosis":   "https://osmosis-rest.publicnode.com",
+  "kava":      "https://kava-rest.publicnode.com",
+  "dymension": "https://dymension.api.onfinality.io/rest/public",
 }
 
 # Substrate, asked over JSON-RPC for the runtime version string
 SUBSTRATE = {
   "polkadot":  "https://rpc.polkadot.io",
+  "bittensor": "https://entrypoint-finney.opentensor.ai:443",
 }
 
 # Everything with a shape of its own, named with the method that answers
@@ -52,7 +94,11 @@ OWN = {
   "stellar":   ("https://horizon.stellar.org/", "get"),
   "algorand":  ("https://mainnet-api.algonode.cloud/versions", "get"),
   "cardano":   ("https://api.koios.rest/api/v1/tip", "get"),
-  "tezos":     ("https://rpc.tzkt.io/mainnet/chains/main/blocks/head/header", "get"),
+  # The head of the chain says a block is being made and says nothing about
+  # the build making it, so Tezos was read from its tags instead and that
+  # project publishes placeholders numbered in the tens of thousands. An
+  # Octez node states its version outright.
+  "tezos":     ("https://rpc.tzkt.io/mainnet/version", "get"),
   "near":      ("https://rpc.mainnet.near.org", "near"),
   "solana":    ("https://api.mainnet-beta.solana.com", "solana"),
   "aptos":     ("https://fullnode.mainnet.aptoslabs.com/v1", "get"),
@@ -74,9 +120,38 @@ OWN = {
   "oasis":     ("https://nexus.oasis.io/v1/", "get"),
   "starknet":  ("https://starknet-mainnet.public.blastapi.io", "starknet"),
   "aleo":      ("https://api.explorer.provable.com/v1/mainnet/latest/height", "get"),
+  "dash":      ("https://api.blockchair.com/dash/stats", "get"),
+  "decred":    ("https://dcrdata.decred.org/api/status", "get"),
+  "ergo":      ("https://api.ergoplatform.com/info", "get"),
+  "hathor":    ("https://node1.mainnet.hathor.network/v1a/version", "get"),
+  "qtum":      ("https://qtum.info/api/info", "get"),
+  "movement":  ("https://mainnet.movementnetwork.xyz/v1", "get"),
+  "radix":     ("https://mainnet.radixdlt.com/status/gateway-status", "radix"),
+  "nervos":    ("https://mainnet.ckb.dev/rpc", "ckb"),
+  "nano":      ("https://rpc.nano.to", "nano"),
+  "fuel":      ("https://mainnet.fuel.network/v1/graphql", "fuel"),
 }
 
 
+# Networks that cannot be asked, with the reason, because an unanswerable
+# network and an unasked one look identical on a board and are not the same
+# thing at all. A reader is owed the difference.
+NO_ENDPOINT = {
+  "chia":     "the full node RPC is secured with mutual TLS by design and is "
+              "not exposed to the internet, so no public address answers what "
+              "a Chia node is running",
+  "canton":   "the network is permissioned and its scan interface refuses an "
+              "anonymous caller, so what its validators run cannot be read "
+              "from outside",
+  "quantova": "no mainnet address resolves yet, and the testnet address "
+              "answers for a different host, so there is nothing to ask",
+}
+
+
+# A single address is a single point of failure, and ten networks went silent
+# on this board because one operator was down or had moved. Each network keeps
+# a second and sometimes a third address, tried in turn, so one provider going
+# away costs the index nothing.
 FALLBACK = {
   "dogecoin":  [("https://api.blockchair.com/dogecoin/stats", "get")],
   "etc":       [("https://etc.etcdesktop.com", "evm"),
@@ -85,6 +160,8 @@ FALLBACK = {
   # Kaia answers klay_clientVersion rather than the Ethereum spelling, which
   # is the only reason it read as silent on a node that was answering all day.
   "kaia":      [("https://public-en.node.kaia.io", "klay")],
+  "tezos":     [("https://mainnet.smartpy.io/version", "get"),
+                ("https://rpc.tzkt.io/mainnet/chains/main/blocks/head/header", "get")],
   "kadena":    [("https://api.chainweb.com/chainweb/0.0/mainnet01/cut", "get"),
                 ("https://estats.chainweb.com/info", "get")],
   "polygon":   [("https://1rpc.io/matic", "evm"),
@@ -146,6 +223,9 @@ def _fetch(url, body=None, timeout=18):
         return raw
 
 
+# Each shape, asked the way that shape expects. The answer is returned whole
+# and read elsewhere, so adding a network means adding an address rather than
+# teaching this file about another chain.
 def ask(url, how):
     if how == "evm":
         return _fetch(url, {"jsonrpc": "2.0", "id": 1,
@@ -184,6 +264,17 @@ def ask(url, how):
     if how == "starknet":
         return _fetch(url, {"jsonrpc": "2.0", "id": 1,
                             "method": "starknet_specVersion", "params": []})
+    if how == "radix":
+        # the gateway answers only to a post, and an empty body is the whole
+        # of the request it wants
+        return _fetch(url, {})
+    if how == "ckb":
+        return _fetch(url, {"jsonrpc": "2.0", "id": 1,
+                            "method": "local_node_info", "params": []})
+    if how == "nano":
+        return _fetch(url, {"action": "version"})
+    if how == "fuel":
+        return _fetch(url, {"query": "{nodeInfo{nodeVersion}}"})
     return _fetch(url)
 
 

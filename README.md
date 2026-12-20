@@ -72,6 +72,23 @@ route. Where they disagree, the figure is withheld.
 
 No account, no key.
 
+## No credential, by design
+
+Every repository is read over plain git. No account, no quota, no key. That
+matters because this is public and cloned, and a token inside it becomes
+everybody's token.
+
+Git answers every question here except one. There is no git command that says
+what an organisation publishes, so that listing is written down in
+quantum_pinned_data.py, with the day it was taken. Check any line of it against
+the organisation it names. Anything a project publishes after a listing was
+taken is still found and still read, so the file is a floor and not a ceiling.
+
+A network states the build it runs and that build is resolved to a commit. The
+reading says which of the two it used, because a node reporting an eight
+character commit that sits at no published ref cannot be fetched at all and the
+version has to answer instead.
+
 ## Run it
 
     python3 quantum_oracle.py           every network

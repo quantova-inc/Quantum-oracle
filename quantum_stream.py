@@ -1,3 +1,24 @@
+# -*- coding: utf-8 -*-
+"""A socket anybody can plug into, carrying this index as it changes.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
+#
+# A figure that can only be read by opening a page is a figure other systems
+# cannot use. An index meant to be cited by exchanges, custodians and other
+# trackers has to be reachable by a machine, and reachable without asking
+# anybody for permission first.
+#
+# So the findings are published on a plain web socket. A reader connects, is
+# handed the whole index immediately so it has a complete picture before any
+# change arrives, and then receives a message whenever a figure moves. There
+# is no account, no key and no registration. The same facts the page shows are
+# the facts that come down this socket, because both read the one file.
+#
+# Written against the standard library alone, like everything else here, so
+# anybody who clones this repository can run their own copy of the socket
+# without installing anything.
 import base64, hashlib, io, json, os, socket, struct, threading, time
 
 HOST = os.environ.get("QSTREAM_HOST", "127.0.0.1")
@@ -67,8 +88,29 @@ def _send(conn, obj):
     conn.sendall(_frame(json.dumps(obj, ensure_ascii=False)))
 
 
-def _read_file():
-    """The index as it stands, with a digest so a change is obvious."""
+# What the file looked like last time it was opened. The index is nineteen
+# megabytes and is rewritten once a week, and this ran every five seconds, so
+# the service read, encoded, hashed and parsed the whole document seventeen
+# thousand times a day to discover each time that nothing had moved. The mark
+# on the file says that for nothing.
+_seen = {"mtime": None, "size": None}
+
+
+def _read_file(force=False):
+    """The index as it stands, with a digest so a change is obvious.
+
+    The file is opened only where the filesystem says it has been written
+    since the last look. A rewrite always changes the modified time, and the
+    index is moved into place rather than written through, so there is no
+    moment where the mark has moved and the contents have not.
+    """
+    try:
+        st = os.stat(FILE)
+    except Exception:
+        return None
+    if not force and _seen["mtime"] == st.st_mtime_ns \
+            and _seen["size"] == st.st_size:
+        return None
     try:
         raw = io.open(FILE, encoding="utf-8").read()
     except Exception:
@@ -76,7 +118,11 @@ def _read_file():
     try:
         doc = json.loads(raw)
     except Exception:
+        # A half written file parses as nothing, and the mark is deliberately
+        # not recorded, so the next look tries again rather than treating the
+        # broken read as the current state.
         return None
+    _seen["mtime"], _seen["size"] = st.st_mtime_ns, st.st_size
     return {"written": doc.get("written"),
             "digest": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
             "doc": doc}

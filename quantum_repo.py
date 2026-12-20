@@ -1,11 +1,47 @@
-import os, re, subprocess, tempfile, time
+# -*- coding: utf-8 -*-
+"""Reading a public repository with no key, no account and no rate limit.
 
+This oracle is meant to be published, so it cannot hold a credential. A token
+committed to a public repository is a token handed to everyone who clones it,
+and telling each operator to bring their own only moves the danger somewhere
+else. Git itself solves this, because a public repository is readable over the
+plain protocol by anybody, without authentication and without a quota.
+
+Reading the repository this way is also simply better than asking an interface
+about it.
+
+A search index is built by somebody else, on their schedule, and it is not
+complete. Asked for falcon in one chain's repository it answered with sixty one
+files, most of which were the word rather than the scheme. The tree at the
+commit that chain is running holds exactly two falcon files. The tree is the
+truth and the index is an opinion about it.
+
+A tree is also fetched at a commit rather than at a branch, so what is read is
+what is running and not what has landed since. And it is quick. A tree arrives
+in about a second and a half, where the interface took six minutes for one
+chain, which is the difference between an index that refreshes hourly and one
+that refreshes twice a day.
+
+Nothing here writes to a network or needs an account on one.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
+import os, re, subprocess, tempfile, time
+import quantum_cache as CACHE
+
+# Not the system temporary directory. systemd clears it by age, and a half
+# cleared clone never heals, because a fetch only re-initialises when the git
+# directory is missing entirely. A damaged config fails identically forever.
 WORK = os.environ.get(
     "QR_WORK",
     "/var/lib/glerx-quantum/repos" if os.path.isdir("/var/lib") and
     os.access("/var/lib", os.W_OK)
     else os.path.join(tempfile.gettempdir(), "glerx-quantum-repos"))
 
+# A working copy is deleted once its findings are written down, so a pass
+# holds one repository at a time rather than all of them. Set this to zero to
+# keep them, which is only useful while developing.
 KEEP_SOURCE = os.environ.get("QR_KEEP", "") == "1"
 ENV = dict(os.environ)
 ENV["GIT_TERMINAL_PROMPT"] = "0"
@@ -33,7 +69,15 @@ def local(repo):
 
 
 def refs(repo):
-    """Every tag and branch the repository publishes, with no account."""
+    """Every tag and branch the repository publishes, with no account.
+
+    This is how a version a network reports becomes a commit. A node saying it
+    runs five point one point two is matched against the tag of that name, and
+    the tag carries the commit, so the claim becomes checkable.
+    """
+    hit = CACHE.get("refs", repo, ttl=CACHE.TTL_REFS)
+    if hit is not None:
+        return hit
     out = _git(["ls-remote", "--tags", "--heads", url_of(repo)], timeout=120)
     got = {}
     for line in out.splitlines():
@@ -48,44 +92,94 @@ def refs(repo):
             got[name[:-3]] = sha
         elif name not in got:
             got[name] = sha
-    return got
+    return CACHE.put("refs", repo, got)
 
 
 def resolve(repo, version=None, commit=None):
-    """A commit, out of whatever the network was able to say about itself."""
+    """A commit, out of whatever the network was able to say about itself.
+
+    A commit given by the node is taken as it stands and only lengthened. A
+    version is matched against the published tags, loosely enough that a node
+    reporting three parts meets a tag carrying four.
+
+    A short commit that sits at no published ref used to be returned anyway,
+    and nothing downstream could do a thing with it. Git will not send an
+    object named by an eight character prefix, because a fetch has to name a
+    whole object id, so the read came back empty and the chain scored zero
+    with a commit printed beside it. BNB Chain reports
+    Geth/v1.8.2-4e1c8247, that prefix is an internal commit rather than the
+    tag's, and the project publishes v1.8.2 at a commit this index can read
+    perfectly well. The same shape emptied Filecoin. A version that resolves
+    is now preferred over a commit that cannot be fetched, and the reading
+    says which of the two it used.
+    """
     r = refs(repo)
     if commit:
         for sha in r.values():
             if sha.startswith(commit.lower()):
                 return sha, "the commit the node reported, found among the published refs"
-        return commit.lower(), "the commit the node reported, not matching any published ref"
+        if len(commit) >= 40:
+            return commit.lower(), ("the commit the node reported, not matching "
+                                    "any published ref")
+        if not version:
+            return None, ("the node reported %s, which is too short to fetch "
+                          "and sits at no published ref, and it named no "
+                          "version to fall back on" % commit)
+        # fall through to the version, and say so in the note below
     if not version:
         return None, "the node gave neither a version nor a commit"
+    short = bool(commit) and len(commit) < 40
+    note = (" (the commit %s the node reported sits at no published ref and "
+            "is too short to fetch)" % commit) if short else ""
     v = version.lstrip("vV")
     for name, sha in r.items():
         if name.lstrip("vV") == v:
-            return sha, "tag %s" % name
+            return sha, "tag %s%s" % (name, note)
+    # A node reports 5.1.2 and the project tags v5.1.2-stable, so the parts
+    # are compared as numbers with whatever word trails them removed. Comparing
+    # the text instead left every tagged release unmatched.
     def parts(x):
+        # The numbers wherever they sit in the name. This read them only from
+        # the front, so a project prefixing its tags, octez-v26.0 among them,
+        # matched nothing at all and a node reporting 26.0.0 was told its own
+        # project had never released it.
+        m = re.search(r"v?(\d+(?:\.\d+){0,3})", str(x), re.I)
+        if not m:
+            return ()
         got = []
-        for seg in str(x).lstrip("vV").split(".")[:3]:
-            m = re.match(r"(\d+)", seg)
-            if not m:
+        for seg in m.group(1).split(".")[:3]:
+            mm = re.match(r"(\d+)", seg)
+            if not mm:
                 break
-            got.append(int(m.group(1)))
+            got.append(int(mm.group(1)))
         return tuple(got)
 
     core = parts(v)
     cands = [(n, sh) for n, sh in r.items()
              if core and parts(n) == core]
+    if not cands and len(core) == 3 and core[2] == 0:
+        # A node reporting 26.0.0 and a project tagging v26.0 are the same
+        # release. Comparing all three parts left every Octez release
+        # unmatched, because the build number a node states is not a number
+        # the project writes into its tag.
+        cands = [(n, sh) for n, sh in r.items() if parts(n) == core[:2]]
     if cands:
+        # a stable tag is preferred over a beta or a candidate carrying the
+        # same numbers, because a network running the numbers is running the
+        # release rather than the test of it
         cands.sort(key=lambda kv: (0 if "stable" in kv[0] else
                                    2 if re.search(r"beta|rc|alpha|dev", kv[0]) else 1))
-        return cands[0][1], "tag %s" % cands[0][0]
-    return None, "no published tag carries version %s" % version
+        return cands[0][1], "tag %s%s" % (cands[0][0], note)
+    return None, "no published tag carries version %s%s" % (version, note)
 
 
 def fetch_tree(repo, sha):
-    """The tree at one commit, without the contents of any file in it."""
+    """The tree at one commit, without the contents of any file in it.
+
+    The filter is what keeps this cheap. Git sends the shape of the repository
+    and holds every file back until one is actually asked for, so a repository
+    of several gigabytes costs a few megabytes to look at.
+    """
     d = local(repo)
     if not os.path.isdir(os.path.join(d, ".git")):
         os.makedirs(d, exist_ok=True)
@@ -97,6 +191,9 @@ def fetch_tree(repo, sha):
         head = "FETCH_HEAD"
     except RuntimeError as e:
         if "not our ref" in str(e):
+            # the network reported a commit the public repository will not
+            # serve, which is itself a finding. Aptos mainnet does this. The
+            # caller is told rather than handed a silent empty tree.
             raise RuntimeError("the commit the network reported is not in the "
                                "public repository")
         # some hosts refuse a fetch of a bare commit, so the whole shape is
@@ -133,6 +230,16 @@ def permalink(repo, sha, path=None, line=None):
     return u + ("#L%d" % line if line else "")
 
 
+# The directories a chain keeps its cryptography in. Pulling only these is what
+# makes a full read cheap. A repository of three thousand files has perhaps two
+# hundred that could carry a signature scheme, and the rest are documentation,
+# tests of unrelated things and vendored dependencies.
+# Every ecosystem lays a repository out differently. Go puts its packages at
+# the top, Rust puts them under crates, a javascript workspace uses packages,
+# and a chain written in any of them may keep its node under node or core. A
+# list of Go shaped names found nothing at all in a Rust workspace, so the
+# containers every ecosystem uses are listed beside the parts that hold
+# cryptography.
 CONTAINERS = ("crates", "src", "packages", "lib", "libs", "modules", "pkg",
               "internal", "core", "node", "chain", "runtime", "client",
               "components", "apps", "services")
@@ -142,6 +249,14 @@ INTEREST = CONTAINERS + (
             "protocol", "primitives", "cipher", "pqc", "quantum", "merkle",
             "stateproof", "zk", "proof", "transport", "noise", "tls")
 
+# A repository small enough to read whole is read whole, because choosing
+# directories can only lose files and costs nothing to skip.
+# Guessing which directories hold cryptography was wrong four times over. Go
+# chains use crypto at the top, Rust uses crates, Polkadot uses substrate and
+# cumulus, the Cosmos SDK uses x and app. Every guess that missed produced a
+# score of zero that looked like a finding rather than a failure, which is the
+# worst kind of bug an index can have. So the tree is read whole, and the
+# directory list is kept only for repositories too large to take at once.
 WHOLE_UNDER = 20000
 
 MANIFEST_NAMES = ("go.mod", "Cargo.toml", "package.json", "requirements.txt",
@@ -149,7 +264,13 @@ MANIFEST_NAMES = ("go.mod", "Cargo.toml", "package.json", "requirements.txt",
 
 
 def candidates(paths, terms):
-    """The files worth opening, out of the whole tree."""
+    """The files worth opening, out of the whole tree.
+
+    A path naming a scheme is taken whatever it sits under, because that is the
+    strongest evidence there is. Beyond those, only files inside the parts of
+    the tree that hold cryptography are opened, together with the build files
+    that declare what the project is made against.
+    """
     import re as _re
     named, inside, manifests = [], [], []
     low_terms = [t.lower() for t in terms]
@@ -176,7 +297,12 @@ def candidates(paths, terms):
 
 
 def pull(repo, sha, paths, head=None, chunk=400):
-    """Bring the contents of these files down in as few round trips as can be."""
+    """Bring the contents of these files down in as few round trips as can be.
+
+    A partial clone holds the shape of the repository and none of its contents,
+    so asking for a file one at a time costs a round trip each. Asking for them
+    together costs one.
+    """
     d = local(repo)
     h = head or "FETCH_HEAD"
     got = {}
@@ -213,7 +339,14 @@ def pull(repo, sha, paths, head=None, chunk=400):
 
 
 def checkout(repo, sha, head=None, dirs=None, tree_size=None):
-    """Put the parts of the tree that can hold cryptography onto disk."""
+    """Put the parts of the tree that can hold cryptography onto disk.
+
+    Asking for files one at a time over a partial clone costs a round trip
+    each, which for one chain ran past ten minutes. A sparse checkout asks for
+    all of them together and takes about four seconds, so the whole index can
+    be read in the time one chain used to take. The working copy is kept
+    between passes, and a second pass at the same commit costs nothing.
+    """
     d = local(repo)
     h = head or "FETCH_HEAD"
     want = list(dirs or INTEREST)
@@ -242,6 +375,12 @@ def checkout(repo, sha, head=None, dirs=None, tree_size=None):
     return d
 
 
+# A chain is written in whatever its authors chose. Reading only the languages
+# this scanner was first built against meant Cardano's Haskell and Mina's
+# OCaml were walked straight past, and both were published as carrying no post
+# quantum work when neither had been opened at all. Every language a network
+# in this index is written in belongs here, and a new one is added before that
+# network is scored rather than after.
 SOURCE_EXTS = (
     # systems
     ".go", ".rs", ".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".zig",
@@ -252,6 +391,10 @@ SOURCE_EXTS = (
     ".java", ".kt", ".cs", ".swift", ".dart",
     # scripted
     ".py", ".ts", ".tsx", ".js", ".mjs", ".rb", ".nim",
+    # contract and chain specific. Several of these hold hundreds of real
+    # files. TON keeps 788 .tolk files in its own crypto directory, Flow has
+    # 314 .cdc, and a formal specification in .tla is where one chain states
+    # what its consensus actually proves.
     ".sol", ".move", ".cairo", ".clar", ".teal", ".qs", ".vy", ".fc", ".tact",
     ".tolk", ".cdc", ".mligo", ".ligo", ".jsligo", ".pact", ".circom",
     ".mo", ".leo", ".scilla", ".ride", ".ral", ".aes", ".sway", ".huff",
@@ -296,12 +439,21 @@ def slurp(full):
 
 
 def newest_tag(repo):
-    """The highest version the project has published, as a name and a commit."""
+    """The highest version the project has published, as a name and a commit.
+
+    Used only where a network refuses to say which build it runs. What comes
+    back is the project's own newest release, which is the most favourable
+    reading available to that chain, and it is marked unpinned so nobody
+    mistakes it for a statement about the running network.
+    """
     import re as _re
     try:
         r = refs(repo)
     except Exception:
         return None
+    # Only a tag shaped like a version counts. A branch named after a pull
+    # request carries digits too, and one of them was being read as release
+    # six thousand seven hundred and thirty five.
     best = None
     heads = set()
     try:
@@ -315,9 +467,13 @@ def newest_tag(repo):
     for name, sha in r.items():
         if name.endswith("^{}") or name in heads:
             continue
+        # a project may prefix its tags, mainnet-v1.2.3 and testnet-v1.2.3
+        # among them, so the version is looked for anywhere in the name rather
+        # than only at the front. Sui publishes no tag this reader would have
+        # accepted otherwise and came back with nothing at all.
         if not _re.search(r"v?\d+\.\d+(\.\d+)?", name):
             continue
-        if _re.search(r"test|dev|rc|alpha", name, _re.I) and not _re.search(
+        if _re.search(r"test|dev|rc|alpha|beta", name, _re.I) and not _re.search(
                 r"main|stable|release", name, _re.I):
             continue
         nums = [int(x) for x in _re.findall(r"\d+", name)[:3]]
@@ -325,11 +481,51 @@ def newest_tag(repo):
             continue
         while len(nums) < 3:
             nums.append(0)
+        # A monorepo tags more than its node. Sui publishes sui-graphql-v2024
+        # beside mainnet-v1, and taken on numbers alone the graphql component
+        # wins because its version is a year. A tag naming the production
+        # network is preferred over any other, whatever the numbers say.
+        # A tag carrying a compiled artifact is not a tag carrying source.
+        # Arbitrum publishes v3.2.0-binary-release pointing at a tree holding
+        # one README, and preferring the word release picked it over the code.
         if _re.search(r"binary|docker|image|artifact|nightly", name, _re.I):
             continue
-        rel = 1 if _re.search(r"mainnet|stable|release", name, _re.I) else 0
+        # Naming the production network outranks the numbers, because Sui
+        # publishes sui-graphql-v2024 beside mainnet-v1 and a year beats a one.
+        # The words release and stable used to sit here too and they say
+        # nothing about which component a tag belongs to, only which channel,
+        # so release/v1.31.2 outranked v1.39.2 and Filecoin was read eight
+        # releases behind the build its own nodes report. They are a tie break
+        # between tags carrying the same numbers instead.
+        # A release tag writes its version as a version, either on its own or
+        # straight after a v. A tag that puts words in front of the numbers is
+        # usually naming something else that happens to be numbered: Filecoin
+        # publishes ntwk-nerpa-11.04.0 for a test network and BNB Chain
+        # publishes fusion-audit-4.0 for an audit, and on numbers alone both
+        # outranked every real release those projects have ever made.
+        vee = 1 if _re.match(r"^(v|[a-z]*[-/]v)?\d+\.\d+", name, _re.I) else 0
+        # Two shapes that are not releases however they are written. A major
+        # in the hundreds of thousands is a build counter wearing a version's
+        # clothes, as in Tezos's v1121914.0, and a version made only of nines
+        # is the placeholder a project uses for an unreleased branch, as in
+        # etherlink-v999.999. Both outranked every real release of the project
+        # publishing them. A four digit major is left alone, because TON and
+        # the Internet Computer number their releases by year.
+        # A release numbers its major in the tens, or by the year. Anything
+        # between the two is a build counter or a joke, and Tezos publishes
+        # both: v1121914.0 counting builds, etherlink-v999.999 holding a place
+        # and octez-v80085.1235 amusing somebody. Each one outranked every
+        # real release of the project publishing it. Years are left alone
+        # because TON and the Internet Computer number releases by year.
+        if nums[0] > 100 and not (2000 <= nums[0] <= 2100):
+            continue
+        net = 1 if _re.search(r"mainnet", name, _re.I) else 0
+        rel = 1 if _re.search(r"stable|release", name, _re.I) else 0
         pre = 1 if _re.search(r"alpha|beta|rc|dev|pre", name, _re.I) else 0
-        key = (rel, nums[0], nums[1], nums[2], -pre)
+        # The version shape outranks the network word. Aptos publishes
+        # aptos-node-mainnet_20221115.0, a date from 2022 carrying the word
+        # mainnet, and it beat every release the project has made since.
+        key = (vee, net, nums[0], nums[1], nums[2], rel, -pre)
         if best is None or key > best[0]:
             best = (key, name, r.get(name + "^{}", sha))
     return (best[1], best[2]) if best else None
