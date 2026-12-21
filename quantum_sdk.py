@@ -77,6 +77,11 @@ SDKS = {
                          chains=["solana"]),
   "algosdk":        dict(name="algosdk",       repo="algorand/js-algorand-sdk", native=True,
                          chains=["algorand"]),
+  # The library every QRL wallet signs through. The node is written in Python
+  # and calls this for its signatures, so it is the kit that decides what an
+  # ordinary holder on that network can produce.
+  "qrllib":         dict(name="qrllib",        repo="theQRL/qrllib",           native=True,
+                         chains=["qrl"]),
   "polkadot.js":    dict(name="polkadot.js",   repo="polkadot-js/api",         native=True,
                          chains=["polkadot",
                                  "bittensor", "astar"]),
@@ -239,16 +244,24 @@ def read_kit(sid, repo_reader):
 
 
 def verdict(kit):
-    """Green, amber or red, and the ceiling it puts on the chains using it."""
+    """Green, amber or red, and the ceiling it puts on the chains using it.
+
+    A kit nobody could read carried a ceiling of one, which is the same
+    ceiling a kit that signs post quantum and nothing else earns, and the
+    reading below takes the best kit a network has. So a network reached
+    through one classical kit and one unreadable kit was credited as though
+    its holders signed post quantum. Unknown is not a ceiling, it is the
+    absence of one, and it is returned as such so the reading can say so.
+    """
     if not kit.get("read"):
-        return "unknown", 1.0
+        return "unknown", None
     if kit["pq"] and kit["classical"]:
         return "amber", 0.80
     if kit["pq"]:
         return "green", 1.00
     if kit["classical"]:
         return "red", 0.00
-    return "unknown", 1.0
+    return "unknown", None
 
 
 def unread_chains(all_chains, kits):
@@ -277,12 +290,18 @@ def ceiling_for(cid, kits):
         # and is visible on the board as a thing still to be read.
         return None, ("no signing kit has been read for this network, so what "
                       "its users actually sign with is unknown")
-    best = 0.0
+    best = None
     chosen = None
     for k in mine:
         v, c = verdict(k)
-        if c > best:
+        if c is None:
+            continue
+        if best is None or c > best:
             best, chosen = c, k
+    if best is None:
+        return None, ("the signing kits this network is reached through could "
+                      "not be read, so what its users actually sign with is "
+                      "unknown")
     if best <= 0.0:
         return 0.0, ("every kit this network is reached through signs classically, "
                      "so no account on it is protected")

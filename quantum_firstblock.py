@@ -168,6 +168,24 @@ def _ergo(url, n):
     return (int(int(ts) / 1000), bl.get("height"))
 
 
+def _qrl(url, n):
+    """QRL, read from the status document its explorer serves.
+
+    This network does begin at block zero and the block it holds there is a
+    block, not a configuration file, so the opening day is the one block zero
+    carries.
+    """
+    r = _get("%s/api/block/%d" % (url.rstrip("/"), n))
+    if not r.get("found"):
+        return None
+    h = ((r.get("block_extended") or {}).get("header") or {})
+    ts = h.get("timestamp_seconds")
+    if not ts:
+        return None
+    # the explorer states both numbers as text
+    return (int(ts), int(h.get("block_number") or n))
+
+
 def _near(url, n):
     """NEAR is asked where its own record starts, because block one never was.
 
@@ -272,6 +290,7 @@ READERS = {
     "vechain": _vechain, "waves": _waves, "xrpl": _xrpl, "algoidx": _algoidx,
     "hedera": _hedera, "multiversx": _multiversx, "iotarpc": _iotarpc,
     "ckb": _ckb, "solana": _solana, "ergo": _ergo, "near": _near,
+    "qrl": _qrl,
 }
 
 # The heights worth asking for, in order. Block one is preferred everywhere it
@@ -309,6 +328,7 @@ BLOCK_NOTE = {
 # against a live answer before it was written down.
 WHERE = {
     "solana":     ("solana", "https://api.mainnet-beta.solana.com"),
+    "qrl":        ("qrl", "https://explorer.theqrl.org"),
     "near":       ("near", "https://archival-rpc.mainnet.near.org"),
     "movement":   ("aptosv1", "https://mainnet.movementnetwork.xyz/v1"),
     "tron":       ("tron", "https://api.trongrid.io"),

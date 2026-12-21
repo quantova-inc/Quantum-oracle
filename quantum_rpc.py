@@ -122,6 +122,9 @@ OWN = {
   "decred":    ("https://dcrdata.decred.org/api/status", "get"),
   "ergo":      ("https://api.ergoplatform.com/info", "get"),
   "hathor":    ("https://node1.mainnet.hathor.network/v1a/version", "get"),
+  # The QRL node states its own version in the status document its explorer
+  # serves, so this network answers the first half of the proof outright.
+  "qrl":       ("https://explorer.theqrl.org/api/status", "get"),
   "qtum":      ("https://qtum.info/api/info", "get"),
   "movement":  ("https://mainnet.movementnetwork.xyz/v1", "get"),
   "radix":     ("https://mainnet.radixdlt.com/status/gateway-status", "radix"),

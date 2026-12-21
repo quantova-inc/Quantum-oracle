@@ -97,6 +97,7 @@ HEIGHT = (
     ("data", "bestChain", 0, "protocolState", "consensusState", "blockHeight"),
     ("number",),                                # vechain
     ("head_height",),                           # quantova
+    ("blockheight",),                           # qrl
 )
 
 CHAIN_ID = (
@@ -212,6 +213,7 @@ ELSEWHERE = {
     "polygon":   ("https://polygon-bor-rpc.publicnode.com", "evm"),
     "icp":       ("https://ic-api.internetcomputer.org/api/v3/block-heights?format=json", "get"),
     "quantova":  ("http://127.0.0.1:8646/v1/node_info", "post"),
+    "qrl":       ("https://explorer.theqrl.org/api/blockheight", "get"),
 }
 # A post with an empty body, which is the whole of what this node wants.
 ASK["post"] = lambda u: _post(u, {})

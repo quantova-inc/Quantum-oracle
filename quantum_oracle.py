@@ -777,6 +777,31 @@ def scan(cid, verbose=True):
                                   else SDK_RUNG_PARTIAL)
                 st["capped_by_sdk"] = True
                 st["stage_before_sdk"] = before
+    # The top rung, which nothing on this board could reach. The ladder this
+    # index publishes carries a rung for a scheme an ordinary holder gets
+    # rather than one they can choose, and no evidence was ever marked as
+    # reaching it, so every network stopped one rung below the top however
+    # much of its stack was post quantum, and the exposure layer, which only
+    # calls a key safe at that rung, could never call one safe.
+    #
+    # A holder gets post quantum by default when there is nothing else to
+    # get, and that is three things this index already measures. The work is
+    # in the build the network runs. Nothing classical is left on the layer.
+    # And the strongest signing kit on the network cannot produce a classical
+    # signature at all, which is what a ceiling of one means and is true of
+    # exactly one kit in the fifty two read here.
+    acct = stages.get("accounts")
+    if (acct and acct.get("stage") == QL.OPT_IN
+            and not acct.get("classical")
+            and rec.get("build_pinned")
+            and rec.get("sdk_ceiling") is not None
+            and rec["sdk_ceiling"] >= 1.0):
+        acct["stage"] = QL.DEFAULT_ON
+        acct["default_on"] = True
+        acct["why"] = ("every account on this network signs post quantum, "
+                       "because the only signing kit it has cannot produce "
+                       "a classical signature")
+
     # the hash layer is decided by length, not by how many files mention one
     hsum = HASH.weakest(HASHES_SEEN)
     hstage, hwhy = HASH.stage_for(hsum)

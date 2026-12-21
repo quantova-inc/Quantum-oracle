@@ -220,6 +220,16 @@ MISSING = {
                      node="Go",     contract="Solidity",  repo="Kava-Labs/kava"),
   "nervos":     dict(sym="CKB",  name="Nervos CKB",      layer=1, genesis="2019-11-15",
                      node="Rust",   contract="RISC-V",    repo="nervosnetwork/ckb"),
+  # The chain the whole question is named after, and it was not on this
+  # board. It has signed every transaction on its mainnet with XMSS, a hash
+  # based scheme standardised in RFC 8391, since the day it opened in 2018.
+  # An index ranking networks by the post quantum work in the build they run
+  # that leaves out the one network built for nothing else is not measuring
+  # the industry, it is measuring the part of it that was easy to reach.
+  "qrl":        dict(sym="QRL",  name="Quantum Resistant Ledger", layer=1,
+                     genesis="2018-06-26",
+                     node="Python", contract="Native transactions",
+                     repo="theQRL/QRL"),
   "hathor":     dict(sym="HTR",  name="Hathor",          layer=1, genesis="2020-01-03",
                      node="Python", contract="Python",    repo="HathorNetwork/hathor-core"),
   "chia":       dict(sym="XCH",  name="Chia",            layer=1, genesis="2021-03-19",

@@ -881,6 +881,50 @@ def test_release_names():
                       "say which build it runs"), None)
 
 
+def test_top_rung():
+    """The rung for a scheme every holder gets has to be reachable."""
+    print("")
+    print("the top rung")
+    import quantum_sdk as SDK
+    import quantum_layers as QL
+    import quantum_chains as C
+
+    check("the ladder names the rung an ordinary holder sits on",
+          QL.STAGE_NAME.get(QL.DEFAULT_ON), "default")
+    check("and the rung below it is the one they choose",
+          QL.STAGE_NAME.get(QL.OPT_IN), "opt in")
+
+    # A kit nobody could read used to carry the same ceiling as a kit that
+    # signs post quantum and nothing else, and the best kit decides, so one
+    # unreadable kit credited a network with protection it had never shown.
+    check("an unread kit sets no ceiling at all",
+          SDK.verdict({"read": False})[1], None)
+    check("a kit with no signing code in it sets none either",
+          SDK.verdict({"read": True, "pq": False, "classical": False})[1], None)
+    check("a kit that signs both ways caps below the top",
+          SDK.verdict({"read": True, "pq": True, "classical": True})[1], 0.8)
+    check("a kit that can only sign post quantum does not cap",
+          SDK.verdict({"read": True, "pq": True, "classical": False})[1], 1.0)
+    check("a classical kit caps at nothing reachable",
+          SDK.verdict({"read": True, "pq": False, "classical": True})[1], 0.0)
+
+    kits = [{"id": "a", "name": "A", "chains": ["x"], "read": False},
+            {"id": "b", "name": "B", "chains": ["x"], "read": True,
+             "pq": False, "classical": True}]
+    c, why = SDK.ceiling_for("x", kits)
+    check("a kit that was read decides over one that was not", c, 0.0)
+    kits = [{"id": "a", "name": "A", "chains": ["y"], "read": False}]
+    c, why = SDK.ceiling_for("y", kits)
+    check("and where nothing could be read the ceiling is unknown", c, None)
+
+    # The network the whole question is named after. It signs with XMSS and
+    # has done since 2018, and it was not on this board at all.
+    check("the chain built for this question is on the board",
+          "qrl" in C.CHAINS, True)
+    check("and it is read from the implementation its network runs",
+          C.CHAINS.get("qrl", {}).get("repo"), "theQRL/QRL")
+
+
 def main():
     t0 = time.time()
     online = "--offline" not in sys.argv
@@ -892,6 +936,7 @@ def main():
     test_gates()
     test_data_is_not_code()
     test_release_names()
+    test_top_rung()
     test_first_block()
     test_measured_layers()
     test_stream()

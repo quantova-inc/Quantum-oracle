@@ -38,6 +38,9 @@ STAGES = [
 STAGE_NAME = dict((n, s) for n, s, _ in STAGES)
 STAGE_WHAT = dict((n, w) for n, _, w in STAGES)
 TOP = 6
+# The two rungs the rest of the index has to name rather than count to.
+OPT_IN = 5
+DEFAULT_ON = 6
 
 # What each layer is, and what share of the chain goes with it. The weight is
 # the damage done if that layer alone stays classical while the rest moves, so
