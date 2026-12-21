@@ -42,7 +42,6 @@ EVM = {
   "linea":     "https://rpc.linea.build",
   "mantle":    "https://rpc.mantle.xyz",
   "scroll":    "https://rpc.scroll.io",
-  "blast":     "https://rpc.blast.io",
   "zksync":    "https://mainnet.era.zksync.io",
   "berachain": "https://rpc.berachain.com",
   "vechain":   "https://mainnet.vechain.org",
@@ -115,7 +114,6 @@ OWN = {
   "waves":     ("https://nodes.wavesnodes.com/node/version", "get"),
   "neo":       ("https://mainnet1.neo.coz.io:443", "neo"),
   "zilliqa":   ("https://api.zilliqa.com/", "zilliqa"),
-  "kadena":    ("https://api.chainweb.com/chainweb/0.0/mainnet01/cut", "get"),
   "iota":      ("https://api.mainnet.iota.cafe", "sui"),
   "oasis":     ("https://nexus.oasis.io/v1/", "get"),
   "starknet":  ("https://starknet-mainnet.public.blastapi.io", "starknet"),
@@ -143,6 +141,14 @@ NO_ENDPOINT = {
   "canton":   "the network is permissioned and its scan interface refuses an "
               "anonymous caller, so what its validators run cannot be read "
               "from outside",
+  "blast":    "every public address this network had has been withdrawn. Two "
+              "providers answer that they no longer serve it, a third serves "
+              "only paying callers, and the project's own address no longer "
+              "resolves anywhere, so nothing can be asked what this network "
+              "is running",
+  "kadena":   "no address this network publishes resolves. The whole of the "
+              "domain its nodes were served on has gone, so there is nothing "
+              "left to ask",
 }
 
 
@@ -160,13 +166,12 @@ FALLBACK = {
   "kaia":      [("https://public-en.node.kaia.io", "klay")],
   "tezos":     [("https://mainnet.smartpy.io/version", "get"),
                 ("https://rpc.tzkt.io/mainnet/chains/main/blocks/head/header", "get")],
-  "kadena":    [("https://api.chainweb.com/chainweb/0.0/mainnet01/cut", "get"),
-                ("https://estats.chainweb.com/info", "get")],
   "polygon":   [("https://1rpc.io/matic", "evm"),
                 ("https://polygon-bor-rpc.publicnode.com", "evm")],
   "mina":      [("https://api.minascan.io/node/mainnet/v1/graphql", "graphql"),
                 ("https://api.blockberry.one/mina-mainnet/v1/block/latest", "get")],
-  "starknet":  [("https://free-rpc.nethermind.io/mainnet-juno", "starknet"),
+  "starknet":  [("https://starknet.drpc.org", "starknetid"),
+                ("https://free-rpc.nethermind.io/mainnet-juno", "starknet"),
                 ("https://rpc.starknet.lava.build", "starknet")],
   "sui":       [("https://fullnode.mainnet.sui.io:443", "suiid"),
                 ("https://sui-rpc.publicnode.com", "suiid")],
@@ -175,8 +180,6 @@ FALLBACK = {
   # callers and the project's own address no longer resolves anywhere. The
   # chain is left unplaced and says so rather than carrying a figure read from
   # a release nobody confirmed is running.
-  "blast":     [("https://rpc.ankr.com/blast", "evm"),
-                ("https://blastl2-mainnet.public.blastapi.io", "evm")],
   "iota":      [("https://api.mainnet.iota.cafe", "suiid")],
 }
 
@@ -296,6 +299,13 @@ def ask(url, how):
     if how == "starknet":
         return _fetch(url, {"jsonrpc": "2.0", "id": 1,
                             "method": "starknet_specVersion", "params": []})
+    if how == "starknetid":
+        # Not every Starknet provider serves the version method, and the two
+        # that did have both gone. Asking which chain is answering proves the
+        # network is up, which is what the tier is read from, and the build
+        # then comes from the newest tag like any network that will not say.
+        return _fetch(url, {"jsonrpc": "2.0", "id": 1,
+                            "method": "starknet_chainId", "params": []})
     if how == "radix":
         # the gateway answers only to a post, and an empty body is the whole
         # of the request it wants

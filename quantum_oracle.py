@@ -45,6 +45,7 @@ import quantum_params as PAR
 import quantum_verify as VER
 import quantum_network as NET
 import quantum_firstblock as FB
+import quantum_context as CTX
 
 OUT = os.environ.get("QO_OUT", "quantum.json")
 
@@ -124,6 +125,21 @@ def layer_of(path, repo=None):
 #   4  merged and running, which is what the chain itself did
 #   5  available on mainnet to those who choose it, which needs a kit
 #   6  every participant covered, which needs it to be the default
+def _clearest(cite):
+    """How well one file stands for what a layer is doing.
+
+    Lowest first. The project's own code before anybody else's, the
+    implementation before the test that exercises it, and code before a
+    comment about code.
+    """
+    path = cite.get("path") or ""
+    return (0 if CTX.ours(path) else 1,
+            1 if CTX.exercising(path) else 0,
+            {"code": 0, "path": 1, "dependency": 2, "comment": 3}.get(
+                cite.get("ground"), 4),
+            len(path))
+
+
 SDK_RUNG_NONE = 4
 SDK_RUNG_PARTIAL = 5
 SDK_RUNG_UNREAD = 4
@@ -255,6 +271,10 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
                 "serves": sorted(allowed) if allowed else ([lid] if lid else []),
                 "blob": RC.blob_hash(body or ""),
                 "empty_ok": RC.real_empty(full, body),
+                # whose code this is and whether it runs or only
+                # exercises, decided by the rules every reader
+                # here shares rather than by the page guessing
+                "ours": CTX.ours(rel), "exercising": CTX.exercising(rel),
                 "url": R.permalink(repo, sha, rel, top2.get("line")),
             })
             continue
@@ -267,6 +287,10 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
                 "repo": repo, "commit": sha, "origin": origin or "node",
                 "blob": RC.blob_hash(body or ""),
                 "empty_ok": RC.real_empty(full, body),
+                # whose code this is and whether it runs or only
+                # exercises, decided by the rules every reader
+                # here shares rather than by the page guessing
+                "ours": CTX.ours(rel), "exercising": CTX.exercising(rel),
                 "url": R.permalink(repo, sha, rel, legacy[0].get("line")),
             })
             continue
@@ -299,6 +323,10 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
             # nothing, which is the whole purpose of carrying one.
             "blob": RC.blob_hash(body or ""),
             "empty_ok": RC.real_empty(full, body),
+            # whose code this is and whether it runs or only exercises,
+            # decided by the rules every reader here shares rather than
+            # by the page guessing at it
+            "ours": CTX.ours(rel), "exercising": CTX.exercising(rel),
             "url": R.permalink(repo, sha, rel, top.get("line")),
         })
     return kept, rejected, root
@@ -787,13 +815,23 @@ def scan(cid, verbose=True):
                 continue
             cite = {"path": e.get("path"), "repo": e.get("repo"),
                     "url": e.get("url"), "blob": e.get("blob"),
-                    "ground": e.get("ground")}
+                    "ground": e.get("ground"), "ours": e.get("ours"),
+                    "exercising": e.get("exercising")}
             if e.get("schemes"):
                 strong.append(dict(cite, schemes=e["schemes"],
                                    by_construction=bool(e.get("construction"))))
             for c in (e.get("classical") or []):
                 weak.append(dict(cite, scheme=c,
                                  breaks=QL.CLASSICAL_PRIMITIVES.get(c, "")))
+        # The clearest file first, because the board links the first one and
+        # lists the first few. A reader opening a layer should land on the
+        # project's own implementation, not on a test that merely calls it or
+        # on a library vendored into the tree, and both were arriving at the
+        # top of the list because nothing had ever been put in order. The order
+        # uses the same two rules every reader in this index shares, so what a
+        # dot opens and what the weighting trusts are the same file.
+        strong.sort(key=_clearest)
+        weak.sort(key=_clearest)
         st["strong"] = strong[:24]
         st["weak"] = weak[:24]
         st["strong_count"] = len(strong)

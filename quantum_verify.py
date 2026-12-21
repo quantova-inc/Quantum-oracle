@@ -176,10 +176,20 @@ def fetch(repo, commit, path, tries=4):
     raise last
 
 
+# A verdict depends on the rules in this file as much as on the file it reads,
+# so the cache is keyed on both. It was keyed on the file alone and held with
+# no expiry, so every verdict this reader had ever reached was served back for
+# ever. When the reader was taught the NTRU family and learned to read a
+# hyphenated name and a parameter number, twelve networks stayed withheld on
+# verdicts it no longer held, over findings that were right all along. This
+# number goes up whenever present() or SCHEMES changes.
+RULES = "2"
+
+
 def check(claim):
     """One claim from the scanner, answered without using any of its code."""
-    key = "%s|%s|%s|%s" % (claim.get("repo"), claim.get("commit"),
-                           claim.get("path"), claim.get("scheme"))
+    key = "%s|%s|%s|%s|%s" % (RULES, claim.get("repo"), claim.get("commit"),
+                              claim.get("path"), claim.get("scheme"))
     hit = CACHE.get("verify", key)
     if hit is not None:
         out = dict(claim)
