@@ -286,6 +286,45 @@ def test_exposure():
           v_rec.get("account_rung"), 4)
 
 
+def test_data_is_not_code():
+    """A record carrying a scheme name is not an implementation of it.
+
+    Bittensor keeps a 1.4 megabyte dump of account balances at the root of its
+    repository. Base58 spells a great many three letter runs by accident and
+    uov is one of them, so a multivariate signature scheme was confirmed as an
+    identifier standing beside cryptographic work and published as part of the
+    build that network runs, on the chain then leading the board.
+    """
+    print("")
+    print("data is not code")
+    import quantum_confirm as CONF
+    import quantum_context as CTX
+    for short in ("uov", "mayo", "hawk", "raccoon", "snova"):
+        check("  %s is too ordinary to confirm on content alone" % short,
+              short in CONF.WEAK, True)
+    for p_, want in (("snapshot.json", True), ("Cargo.toml", False),
+                     ("go.mod", False), ("package.json", False),
+                     ("pom.xml", False), ("Cargo.lock", False),
+                     (".github/workflows/ci.yml", True),
+                     ("res/values-de/strings.xml", True),
+                     ("data/langspec_v14.json", True),
+                     ("crypto/src/mldsa.rs", False)):
+        check("  %s reads as data" % p_, CTX.data_only(p_), want)
+    # the shape that caused it, with the real base58 that matched
+    dump = ('{"stakes": {"5DCQw11aUW7bozAKkB8tB5bHqAjiu4F6mVLZBdgJnk8dzUoV": '
+            '{"5Hddm3iBFD2GLT5ik7LZnT3XJUnRnN8PoeCFgGQgawUVKNm8": [8296414680'
+            ']}, "hash": "0xdead", "key": "0xbeef", "signature": "0xfeed"}}')
+    check("an account address spelling a scheme confirms nothing",
+          CONF.confirm("snapshot.json", "uov", dump), None)
+    # and the real ones are untouched
+    check("a scheme naming a source file still confirms",
+          (CONF.confirm("crypto/falcon/signer.go", "falcon", "package falcon")
+           or {}).get("ground"), "path")
+    check("a manifest declaring a library still confirms",
+          (CONF.confirm("Cargo.toml", "ml-kem", 'ml-kem = "0.2.1"')
+           or {}).get("ground"), "dependency")
+
+
 def test_first_block():
     """Every network is asked where its own record starts, or says why not.
 
@@ -362,6 +401,12 @@ def test_measured_layers():
               "after_grover" in page, False)
         check("and no longer names Grover for the collision bound",
               "after Grover" in page, False)
+        # The gap is the opening day minus the day the record starts, so a
+        # record that begins earlier gives a negative number and reads before.
+        # This was the wrong way round and told a reader that Arbitrum started
+        # its record ninety five days after the day it opened.
+        check("a record that starts earlier reads as before the opening day",
+              "(gap < 0 ? 'before' : 'after')" in page, True)
     else:
         print("  ..   the board is not checked out here, its cases are skipped")
 
@@ -778,6 +823,7 @@ def main():
     test_hash()
     test_exposure()
     test_gates()
+    test_data_is_not_code()
     test_first_block()
     test_measured_layers()
     test_stream()

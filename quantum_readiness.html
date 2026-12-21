@@ -1,0 +1,1747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quantum Readiness, GLERX</title>
+<meta name="description" content="Networks ranked on the post quantum code running in their mainnet build, read from the live stack rather than from published claims.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9EDF1; --panel:#FFFFFF; --panel2:#F4F7F9; --panel3:#E4EAEF;
+  --ink:#05090C; --ink2:#465059; --ink3:#737D86;
+  --line:#DEE4EA; --line2:#B9C2CB;
+  --up:#067A4B; --down:#C2263A; --vmark:#00B85C; --markring:#05090C;
+  --upfill:rgba(6,122,75,.11); --downfill:rgba(194,38,58,.10);
+  --accent:#0C1013; --onaccent:#FFFFFF;
+  --hover:rgba(12,16,19,.035); --sel:#E8ECEF;
+  --t1:#0C1013; --t2:#4C555D; --t3:#78828B; --t4:#A9B2B9; --t5:#CFD5DA;
+  --shadow:0 10px 34px rgba(12,16,19,.14);
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --addr:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --f0:9px; --f1:11px; --f2:12px; --f3:13px; --f4:14px; --f5:15px;
+  --f6:17px; --f7:21px; --f8:26px; --f9:32px; --f10:40px;
+  --lscap:.085em; --lscap2:.055em; --lst:-.014em; --lstx:-.024em;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]):not([data-theme="grey"]){
+    --bg:#05070A; --panel:#0E1114; --panel2:#151A1F; --panel3:#1D242B;
+    --ink:#F8FAFC; --ink2:#B0B9C2; --ink3:#7C868F;
+    --line:#212831; --line2:#3C4650;
+    --up:#17D18A; --down:#FB4B60; --vmark:#2BE38F; --markring:#FFFFFF;
+    --upfill:rgba(23,209,138,.16); --downfill:rgba(251,75,96,.15);
+    --accent:#EEF1F4; --onaccent:#0B0D10;
+    --hover:rgba(238,241,244,.05); --sel:#232830;
+    --t1:#F8FAFC; --t2:#B0B9C2; --t3:#7C868F; --t4:#5C666F; --t5:#3C4650;
+    --shadow:0 10px 34px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#05070A; --panel:#0E1114; --panel2:#151A1F; --panel3:#1D242B;
+  --ink:#F8FAFC; --ink2:#B0B9C2; --ink3:#7C868F;
+  --line:#212831; --line2:#3C4650;
+  --up:#17D18A; --down:#FB4B60; --vmark:#2BE38F; --markring:#FFFFFF;
+  --accent:#EEF1F4; --onaccent:#0B0D10;
+  --hover:rgba(238,241,244,.05); --sel:#232830;
+  --t1:#F8FAFC; --t2:#B0B9C2; --t3:#7C868F; --t4:#5C666F; --t5:#3C4650;
+  --shadow:0 10px 34px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0; max-width:100%; overflow-x:hidden}
+body{
+  background:var(--bg); color:var(--t1); font-family:var(--sans);
+  font-size:var(--f3); line-height:1.5; letter-spacing:var(--lst);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+.wrap{max-width:1360px; margin:0 auto; padding:0 16px 72px; overflow-x:hidden}
+
+/* masthead */
+.mast{border-bottom:1px solid var(--line); padding:34px 0 22px; margin-bottom:22px}
+.mast-top{display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap}
+.mast h1{
+  font-size:var(--f10); line-height:1.04; letter-spacing:var(--lstx);
+  font-weight:700; margin:0 0 10px;
+}
+.mast p.lede{margin:0; color:var(--t2); font-size:var(--f5); max-width:62ch}
+.mast-right{margin-left:auto; min-width:260px}
+.stampbox{
+  background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  padding:14px 16px;
+}
+.feed{font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink3)}
+.feed.on{color:#0B7A4B}
+.feed.on:before{content:"";display:inline-block;width:6px;height:6px;
+  border-radius:50%;background:#12A463;margin-right:6px;vertical-align:1px;
+  animation:feedpulse 2s ease-in-out infinite}
+@keyframes feedpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.stamp-row{display:flex; justify-content:space-between; gap:18px; padding:4px 0}
+.stamp-row + .stamp-row{border-top:1px solid var(--line)}
+.stamp-k{color:var(--t3); font-size:var(--f1); text-transform:uppercase; letter-spacing:var(--lscap)}
+.stamp-v{font-family:var(--addr); font-size:var(--f2); color:var(--t1)}
+.pills{display:flex; gap:7px; flex-wrap:wrap; margin-top:14px}
+.pill{
+  font-size:var(--f0); text-transform:uppercase; letter-spacing:var(--lscap);
+  border:1px solid var(--line2); color:var(--t2); border-radius:3px;
+  padding:3px 7px; font-weight:600;
+}
+.pill.on{background:var(--accent); color:var(--onaccent); border-color:var(--accent)}
+
+/* tab strip */
+.tabs{display:flex; gap:26px; border-bottom:1px solid var(--line); margin-bottom:24px; overflow-x:auto}
+.tab{
+  padding:11px 1px 12px; font-size:var(--f3); font-weight:600; color:var(--t3);
+  border-bottom:2px solid transparent; cursor:pointer; white-space:nowrap;
+  background:none; border-top:0; border-left:0; border-right:0; font-family:inherit;
+}
+.tab.on{color:var(--t1); border-bottom-color:var(--accent)}
+.tab:hover{color:var(--t1)}
+
+/* the three clocks and the gauge */
+.topgrid{display:grid; grid-template-columns:1fr 1fr 1fr 1.15fr; gap:12px; margin-bottom:22px}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:10px;
+  padding:15px 16px 14px;
+}
+.card h3{
+  margin:0 0 3px; font-size:var(--f1); font-weight:600; color:var(--t3);
+  text-transform:uppercase; letter-spacing:var(--lscap);
+}
+.clockval{
+  font-family:var(--addr); font-size:var(--f9); line-height:1.05; font-weight:500;
+  letter-spacing:var(--lstx); font-variant-numeric:tabular-nums;
+}
+.clocksub{font-size:var(--f1); color:var(--t3); margin-top:5px}
+.clocksrc{font-size:var(--f0); color:var(--t4); margin-top:9px; text-transform:uppercase; letter-spacing:var(--lscap)}
+
+.gauge-wrap{display:flex; align-items:center; gap:16px}
+.gauge{position:relative; width:118px; height:70px; flex:none}
+.gauge svg{display:block}
+.gauge-num{
+  position:absolute; left:0; right:0; bottom:1px; text-align:center;
+  font-family:var(--addr); font-size:var(--f8); font-weight:500;
+  letter-spacing:var(--lstx); font-variant-numeric:tabular-nums;
+}
+.gauge-txt{min-width:0}
+.gauge-label{font-size:var(--f4); font-weight:600; margin-bottom:3px}
+.gauge-note{font-size:var(--f1); color:var(--t3); line-height:1.45}
+
+/* body split */
+.split{display:grid; grid-template-columns:268px 1fr; gap:18px; align-items:start}
+.side .card{margin-bottom:12px}
+.side h3{margin-bottom:10px}
+.layer{display:flex; justify-content:space-between; gap:10px; padding:6px 0; font-size:var(--f2)}
+.layer + .layer{border-top:1px solid var(--line)}
+.layer-n{color:var(--t2)}
+.layer-w{font-family:var(--addr); color:var(--t3); font-variant-numeric:tabular-nums}
+.ladder{display:flex; flex-direction:column; gap:0}
+.rung{display:flex; gap:9px; align-items:baseline; padding:5px 0; font-size:var(--f2)}
+.rung + .rung{border-top:1px solid var(--line)}
+.rung b{font-family:var(--addr); color:var(--t4); font-weight:500; width:12px; flex:none}
+.rung span{color:var(--t2)}
+
+/* the board */
+.boardhead{display:flex; align-items:baseline; gap:14px; margin-bottom:10px; flex-wrap:wrap}
+.boardhead h2{font-size:var(--f6); margin:0; font-weight:600; letter-spacing:var(--lst)}
+.boardhead .hint{font-size:var(--f1); color:var(--t3)}
+table{width:100%; border-collapse:collapse; background:var(--panel);
+  border:1px solid var(--line); border-radius:10px; overflow:hidden}
+thead th{
+  text-align:left; font-size:var(--f0); text-transform:uppercase;
+  letter-spacing:var(--lscap); color:var(--t3); font-weight:600;
+  padding:10px 12px; border-bottom:1px solid var(--line); background:var(--panel2);
+  white-space:nowrap;
+}
+thead th.num, td.num{text-align:right; font-variant-numeric:tabular-nums}
+tbody td{padding:11px 12px; border-bottom:1px solid var(--line); font-size:var(--f3); vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover{background:var(--hover)}
+.chain{display:flex; align-items:baseline; gap:8px}
+.chain b{font-weight:600}
+.chain i{font-style:normal; color:var(--t4); font-family:var(--addr); font-size:var(--f1)}
+.mono{font-family:var(--addr); font-variant-numeric:tabular-nums}
+.dim{color:var(--t3)}
+.sha{font-family:var(--addr); font-size:var(--f1); color:var(--t3)}
+
+.bar{height:5px; background:var(--panel3); border-radius:3px; overflow:hidden; min-width:84px}
+.bar i{display:block; height:100%; background:var(--accent); border-radius:3px}
+.scorecell{display:flex; align-items:center; gap:9px; justify-content:flex-end}
+.scorenum{font-family:var(--addr); font-weight:500; min-width:40px; text-align:right}
+
+.tag{
+  display:inline-block; font-size:var(--f0); text-transform:uppercase;
+  letter-spacing:var(--lscap2); border-radius:3px; padding:3px 6px;
+  font-weight:600; border:1px solid var(--line2); color:var(--t2); white-space:nowrap;
+}
+.tag.live{border-color:var(--up); color:var(--up); background:var(--upfill)}
+.tag.none{border-color:var(--line2); color:var(--t4)}
+.tag.part{border-color:var(--t3); color:var(--t2)}
+
+/* evidence drawer */
+tr.eviden td{padding:0; background:var(--panel2); border-bottom:1px solid var(--line)}
+.evi{padding:14px 14px 16px}
+.evi h4{margin:0 0 9px; font-size:var(--f1); text-transform:uppercase;
+  letter-spacing:var(--lscap); color:var(--t3); font-weight:600}
+.evilist{display:grid; grid-template-columns:1fr; gap:0}
+.evirow{display:grid; grid-template-columns:1fr 92px 86px 104px; gap:12px;
+  padding:7px 0; border-top:1px solid var(--line); align-items:center; font-size:var(--f2)}
+.evirow:first-child{border-top:0}
+.evipath{font-family:var(--addr); font-size:var(--f1); word-break:break-all}
+.evipath a{text-decoration:none; border-bottom:1px solid var(--line2)}
+.evipath a:hover{border-bottom-color:var(--accent)}
+.evinone{color:var(--t3); font-size:var(--f2); padding:6px 0}
+.lgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(282px,1fr)); gap:10px}
+.lcard{border:1px solid var(--line); border-radius:9px; padding:12px 13px 11px;
+  background:var(--panel); display:flex; flex-direction:column}
+.lcard.on{border-color:var(--up)}
+.lcard.part{border-color:var(--line2)}
+.lhead{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.lhead b{font-size:var(--f3); font-weight:600}
+.lw{font-family:var(--addr); font-size:var(--f1); color:var(--t4)}
+.lstage{display:flex; gap:7px; align-items:center; flex-wrap:wrap; margin:7px 0 0}
+.lsch{font-size:var(--f1); color:var(--t2)}
+.lwhat{margin:8px 0 10px; font-size:var(--f1); color:var(--t3); line-height:1.5}
+.lbtn{display:block; margin-top:auto; text-decoration:none; border:1px solid var(--line2);
+  border-radius:6px; padding:7px 9px; font-size:var(--f2); font-weight:600;
+  background:var(--panel2); transition:border-color .12s, background .12s}
+.lbtn:hover{border-color:var(--accent); background:var(--hover)}
+.lbtn-p{display:block; font-family:var(--addr); font-size:var(--f0); font-weight:400;
+  color:var(--t3); margin-top:3px; word-break:break-all}
+.lmore{margin-top:7px; font-size:var(--f0); color:var(--t4);
+  text-transform:uppercase; letter-spacing:var(--lscap2)}
+.lmore a{display:block; font-family:var(--addr); font-size:var(--f1); text-transform:none;
+  letter-spacing:0; color:var(--t2); margin-top:3px; word-break:break-all}
+.lmore a:hover{color:var(--t1)}
+.lnone{margin-top:auto; font-size:var(--f1); color:var(--t4); line-height:1.45}
+
+/* The dossier. Everything this index established about one network, with the
+   address behind each figure. All of it was being computed and thrown away at
+   the page, which left a board nobody could cite because the figures arrived
+   with nothing behind them. */
+.dgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:10px; margin:0 0 14px}
+.dcard{border:1px solid var(--line); border-radius:9px; padding:12px 13px 11px;
+  background:var(--panel)}
+.dcard h5{margin:0 0 8px; font-size:var(--f0); text-transform:uppercase;
+  letter-spacing:var(--lscap2); color:var(--t4); font-weight:600}
+.drow{display:flex; justify-content:space-between; gap:12px; padding:4px 0;
+  font-size:var(--f2); line-height:1.4; border-top:1px solid var(--line)}
+.drow:first-of-type{border-top:0}
+.drow > span:first-child{color:var(--t3); white-space:nowrap}
+.drow > span:last-child{text-align:right; color:var(--t1)}
+.drow .mono{font-family:var(--addr); font-variant-numeric:tabular-nums}
+.drow a{color:var(--accent); text-decoration:none; word-break:break-all}
+.drow a:hover{text-decoration:underline}
+.dnote{margin-top:8px; font-size:var(--f1); color:var(--t3); line-height:1.5}
+.dgood{color:var(--up)} .dbad{color:var(--down)} .dwarn{color:#B97F13}
+.dlist{margin-top:6px; font-size:var(--f1); color:var(--t3); line-height:1.55}
+.dlist span{display:block; padding-left:11px; position:relative}
+.dlist span:before{content:"\2022"; position:absolute; left:0; color:var(--t4)}
+
+/* contributions */
+.contrib{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:12px}
+.cwork{border:1px solid var(--line); border-radius:9px; padding:13px 14px; background:var(--panel)}
+.cwork b{display:block; font-family:var(--addr); font-size:var(--f2); margin-bottom:5px}
+.cwork p{margin:0 0 9px; font-size:var(--f2); color:var(--t2); line-height:1.45}
+.cwork .meta{font-size:var(--f0); text-transform:uppercase; letter-spacing:var(--lscap); color:var(--t4)}
+
+.note{
+  border:1px solid var(--line); border-left:3px solid var(--t4); border-radius:7px;
+  padding:12px 14px; background:var(--panel); font-size:var(--f2); color:var(--t2);
+  line-height:1.55; margin-top:14px;
+}
+.note b{color:var(--t1)}
+.foot{margin-top:26px; padding-top:16px; border-top:1px solid var(--line);
+  font-size:var(--f1); color:var(--t3); line-height:1.6}
+.dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px;
+  vertical-align:middle}
+.dot.live{background:var(--up)}
+.dot.part{background:#C98A1B}
+.dot.none{background:var(--down)}
+.codekey{display:flex; gap:14px; flex-wrap:wrap; margin:0 0 9px; font-size:var(--f0);
+  color:var(--t4); text-transform:uppercase; letter-spacing:var(--lscap2)}
+.codekey b{color:var(--t2); font-weight:600}
+.legend{display:flex; gap:16px; flex-wrap:wrap; margin:0 0 10px; font-size:var(--f1); color:var(--t3)}
+.legend span{display:flex; align-items:center; gap:6px}
+/* The board is held inside the page rather than running off the side of it.
+   Ten layers, a name, a stage and two figures fit in the width available when
+   the columns are given fixed shares, so nothing has to be dragged sideways
+   to be read. */
+.mwrap{border:1px solid var(--line); border-radius:10px; background:var(--panel);
+  overflow:hidden}
+table.matrix{border:0; border-radius:0; width:100%; table-layout:fixed}
+table.matrix col.c-net{width:21%}
+table.matrix col.c-stage{width:8.5%}
+table.matrix col.c-lang{width:7.5%}
+table.matrix col.c-lay{width:3.6%}
+table.matrix col.c-acc{width:11%}
+table.matrix col.c-pos{width:16%}
+table.matrix td.net b{display:inline-block; max-width:62%; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom}
+table.matrix thead th{padding:9px 6px; font-size:var(--f0); white-space:nowrap}
+table.matrix thead th.lay{padding:9px 1px; text-align:center; font-weight:600;
+  font-size:var(--f0); letter-spacing:0; color:var(--t3)}
+table.matrix thead th.lay.grp{border-left:1px solid var(--line)}
+table.matrix td.cell.grp{border-left:1px solid var(--line)}
+table.matrix td{padding:7px 4px; font-size:var(--f2)}
+table.matrix td.net{white-space:nowrap; padding-left:11px; overflow:hidden}
+table.matrix td.cell{text-align:center; padding:5px 1px}
+.m{display:inline-flex; align-items:center; justify-content:center;
+  width:19px; height:19px; border-radius:5px; font-size:11px; font-weight:700;
+  font-style:normal; line-height:1; text-decoration:none; border:1px solid transparent}
+.m.live{background:var(--upfill); color:var(--up); border-color:var(--up)}
+.m.work{background:rgba(201,138,27,.14); color:#B97F13; border-color:#C98A1B}
+.m.classical{background:var(--downfill); color:var(--down); border-color:var(--down)}
+.m.unread{background:transparent; color:var(--t5); border-color:var(--line)}
+.m.mixed{background:rgba(201,138,27,.14); color:#B97F13; border-color:#C98A1B}
+.tag.mixed{border-color:#C98A1B; color:#B97F13}
+.m.private{background:var(--panel3); color:var(--t3); border-color:var(--line2); font-size:9px}
+.tag.private{border-color:var(--line2); color:var(--t3); background:var(--panel3)}
+a.m:hover{filter:brightness(1.1); transform:translateY(-1px)}
+.acc{display:flex; align-items:center; gap:6px; justify-content:flex-end}
+.accbar{width:30px; height:4px; background:var(--panel3); border-radius:2px; overflow:hidden}
+.accbar i{display:block; height:100%; background:var(--t3)}
+.langtag{font-size:var(--f0); text-transform:uppercase; letter-spacing:var(--lscap2);
+  color:var(--t4); margin-left:6px}
+.owns{display:inline-flex; gap:2px; margin-left:7px; vertical-align:middle}
+.owns i{width:5px; height:5px; border-radius:1px; background:var(--line2); display:block}
+.owns i.on{background:var(--up)}
+.upstream{font-size:var(--f0); color:var(--t4); display:block; margin-top:1px}
+/* A cell is nineteen pixels and a layer needs a paragraph, so the detail is
+   held in a card that follows the pointer rather than crushed into the grid
+   or hidden behind the browser's own tooltip, which cannot be styled, cannot
+   hold a link and takes a second to appear. */
+.hcard{
+  position:fixed; z-index:90; max-width:330px; pointer-events:none;
+  background:var(--panel); border:1px solid var(--line2); border-radius:10px;
+  box-shadow:var(--shadow); padding:13px 14px; opacity:0; visibility:hidden;
+  transform:translateY(3px); transition:opacity .11s ease, transform .11s ease;
+}
+.hcard.on{opacity:1; visibility:visible; transform:translateY(0)}
+.hcard h5{margin:0 0 2px; font-size:var(--f3); font-weight:600; letter-spacing:var(--lst)}
+.hcard .hc-code{font-family:var(--addr); font-size:var(--f0); color:var(--t4);
+  text-transform:uppercase; letter-spacing:var(--lscap)}
+.hcard .hc-state{display:flex; align-items:center; gap:7px; margin:8px 0}
+.hcard p{margin:8px 0 0; font-size:var(--f1); color:var(--t2); line-height:1.5}
+.hcard .hc-rows{margin-top:9px; border-top:1px solid var(--line); padding-top:8px}
+.hcard .hc-row{display:flex; justify-content:space-between; gap:12px;
+  font-size:var(--f1); padding:2px 0}
+.hcard .hc-row span:first-child{color:var(--t3)}
+.hcard .hc-row span:last-child{font-family:var(--addr); color:var(--t1)}
+.hcard .side{margin-top:9px; padding-top:8px; border-top:1px solid var(--line)}
+.hcard .side b{display:block; font-size:var(--f0); text-transform:uppercase;
+  letter-spacing:var(--lscap); margin-bottom:4px; font-weight:600}
+.hcard .side.good b{color:var(--up)}
+.hcard .side.bad b{color:var(--down)}
+.hcard .side-row{display:flex; justify-content:space-between; gap:10px;
+  font-size:var(--f1); padding:1px 0}
+.hcard .s-sch{font-family:var(--addr); color:var(--t1); white-space:nowrap}
+.hcard .s-path{font-family:var(--addr); color:var(--t3); overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap; direction:rtl; text-align:right}
+.hcard .s-br{font-size:var(--f0); color:var(--t4); margin:0 0 3px}
+.hcard{max-width:390px}
+.hcard .hc-cls{margin-top:8px; padding-top:8px; border-top:1px solid var(--line);
+  font-size:var(--f1); color:var(--down)}
+.hcard .hc-go{margin-top:9px; font-size:var(--f1); color:var(--t3);
+  font-family:var(--addr); word-break:break-all}
+.trust{display:flex; gap:0; flex-wrap:wrap; border:1px solid var(--line);
+  border-radius:9px; background:var(--panel); margin-bottom:18px; overflow:hidden}
+.trust div{flex:1 1 150px; padding:10px 13px; border-right:1px solid var(--line)}
+.trust div:last-child{border-right:0}
+.trust b{display:block; font-size:var(--f0); text-transform:uppercase;
+  letter-spacing:var(--lscap); color:var(--t3); font-weight:600; margin-bottom:3px}
+.trust span{font-family:var(--addr); font-size:var(--f3); color:var(--t1)}
+.trust span.good{color:var(--up)}
+.trust span.warn{color:#B97F13}
+.withheld{font-size:var(--f1); color:var(--t3); text-transform:uppercase;
+  letter-spacing:var(--lscap2); border:1px dashed var(--line2); border-radius:4px;
+  padding:3px 8px; cursor:help}
+.m.held{background:transparent; color:var(--t5); border-color:transparent}
+.hidden{display:none}
+@media (max-width:1080px){
+  .topgrid{grid-template-columns:1fr 1fr}
+  .split{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  /* below this the matrix cannot hold ten layers without becoming unreadable,
+     so it is the one element allowed to scroll, inside its own frame */
+  .mwrap{overflow-x:auto}
+  table.matrix{table-layout:auto; min-width:760px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px 56px}
+  .mast h1{font-size:var(--f9)}
+  .topgrid{grid-template-columns:1fr}
+  .mast-right{min-width:0; width:100%; margin-left:0}
+  .evirow{grid-template-columns:1fr; gap:3px}
+}
+</style>
+</head>
+<body>
+<div id="hcard" class="hcard" role="tooltip" aria-hidden="true"></div>
+<div class="wrap">
+
+  <div class="mast">
+    <div class="mast-top">
+      <div>
+        <h1>Quantum Readiness</h1>
+        <p class="lede">Networks ranked on the post quantum code inside the build their mainnet is running
+          at this moment, read from the live stack. Not from roadmaps, blog posts or
+          what a project says about itself.</p>
+        <div class="pills">
+          <span class="pill on">read from running code</span>
+          <span class="pill">no credential required</span>
+          <span class="pill">every figure carries its commit</span>
+          <span class="pill">open source</span>
+        </div>
+      </div>
+      <div class="mast-right">
+        <div class="stampbox">
+          <div class="stamp-row"><span class="stamp-k">Networks</span><span class="stamp-v" id="s-n">0</span></div>
+          <div class="stamp-row"><span class="stamp-k">Read at</span><span class="stamp-v" id="s-when">waiting</span></div>
+          <div class="stamp-row"><span class="stamp-k">Feed</span><span class="stamp-v"><span class="feed" id="feedstate">connecting</span></span></div>
+          <div class="stamp-row"><span class="stamp-k">Evidence kept</span><span class="stamp-v" id="s-kept">0</span></div>
+          <div class="stamp-row"><span class="stamp-k">Rejected</span><span class="stamp-v" id="s-rej">0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="trust" id="trust"></div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="board">Index</button>
+    <button class="tab" data-tab="method">Method</button>
+    <button class="tab" data-tab="sdk">Signing kits</button>
+    <button class="tab" data-tab="bridges">Bridges</button>
+    <button class="tab" data-tab="contrib">Contributions</button>
+    <button class="tab" data-tab="deadlines">Deadlines</button>
+    <button class="tab" data-tab="limits">Limitations</button>
+  </div>
+
+  <div class="topgrid">
+    <div class="card">
+      <h3>NIST deprecation</h3>
+      <div class="clockval" id="c-2030">0000</div>
+      <div class="clocksub">days until quantum vulnerable public key cryptography is deprecated</div>
+      <div class="clocksrc">NIST IR 8547, 31 Dec 2030</div>
+    </div>
+    <div class="card">
+      <h3>Federal signatures</h3>
+      <div class="clockval" id="c-2031">0000</div>
+      <div class="clocksub">days until federal high impact systems must sign post quantum</div>
+      <div class="clocksrc">EO 14412 and OMB M 26 15, 31 Dec 2031</div>
+    </div>
+    <div class="card">
+      <h3>NIST disallowance</h3>
+      <div class="clockval" id="c-2035">0000</div>
+      <div class="clocksub">days until the same algorithms are disallowed outright</div>
+      <div class="clocksrc">NIST IR 8547, 31 Dec 2035</div>
+    </div>
+    <div class="card">
+      <h3>Index exposure</h3>
+      <div class="gauge-wrap">
+        <div class="gauge">
+          <svg viewBox="0 0 118 70" width="118" height="70" aria-hidden="true">
+            <path d="M12 64 A47 47 0 0 1 106 64" fill="none" stroke="var(--panel3)" stroke-width="11" stroke-linecap="round"/>
+            <path id="g-arc" d="M12 64 A47 47 0 0 1 106 64" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 999"/>
+          </svg>
+          <div class="gauge-num" id="g-num">0</div>
+        </div>
+        <div class="gauge-txt">
+          <div class="gauge-label" id="g-label">waiting</div>
+          <div class="gauge-note" id="g-note">Share of the indexed stack still resting on cryptography a quantum machine breaks, weighted by what each layer carries.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INDEX -->
+  <section id="tab-board">
+    <div class="split">
+      <aside class="side">
+        <div class="card">
+          <h3>The stack, by weight</h3>
+          <div id="layerlist"></div>
+        </div>
+        <div class="card">
+          <h3>The ladder</h3>
+          <div class="ladder" id="ladder"></div>
+        </div>
+        <div class="card">
+          <h3>Stage ceiling</h3>
+          <div class="ladder" id="tierlist"></div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="boardhead">
+          <h2>Sovereign stacks</h2>
+          <span class="hint">Own node, own virtual machine, own contract language, own signing kit. These can change their cryptography by deciding to.</span>
+        </div>
+        <div class="codekey" id="codekey"></div>
+        <div class="legend">
+          <span><i class="m live">&#10003;</i> post quantum, in the running build</span>
+          <span><i class="m work">!</i> work found, not proven live</span>
+          <span><i class="m mixed">&#9679;</i> both, work done and classical still present</span>
+          <span><i class="m classical">&#10007;</i> classical, still exposed</span>
+          <span><i class="m unread">&ndash;</i> not assessed</span>
+          <span><i class="m private">&#128274;</i> source not public, unverifiable by anyone</span>
+        </div>
+        <div class="mwrap"><table class="matrix">
+          <colgroup id="mcols"></colgroup>
+          <thead><tr id="mhead"></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+
+        <div class="boardhead" style="margin-top:28px">
+          <h2>Derived stacks</h2>
+          <span class="hint">Forked a node, or run somebody else's virtual machine, language or signing kit. Their readiness moves when their upstream moves.</span>
+        </div>
+        <div class="codekey" id="codekey2"></div>
+        <div class="mwrap"><table class="matrix">
+          <colgroup id="mcols2"></colgroup>
+          <thead><tr id="mhead2"></tr></thead>
+          <tbody id="rows2"></tbody>
+        </table></div>
+        <div class="note" id="coverage"></div>
+      </main>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section id="tab-method" class="hidden">
+    <div class="split">
+      <aside class="side">
+        <div class="card">
+          <h3>Refused</h3>
+          <div class="layer"><span class="layer-n">Roadmaps and blog posts</span></div>
+          <div class="layer"><span class="layer-n">Marketing claims</span></div>
+          <div class="layer"><span class="layer-n">Forks of other projects</span></div>
+          <div class="layer"><span class="layer-n">Endpoints reporting a version never released</span></div>
+          <div class="layer"><span class="layer-n">A scheme named inside an unrelated word</span></div>
+        </div>
+      </aside>
+      <main>
+        <div class="card">
+          <h3>How a network is read</h3>
+          <div class="evilist" style="margin-top:10px">
+            <div class="evirow" style="grid-template-columns:28px 1fr">
+              <span class="mono dim">1</span>
+              <span>The network is asked what it is running, through several operators that do not
+                share infrastructure. Where they disagree the spread is published rather than averaged away.</span>
+            </div>
+            <div class="evirow" style="grid-template-columns:28px 1fr">
+              <span class="mono dim">2</span>
+              <span>The version is matched against the tags the project actually published. An endpoint
+                reporting a release that never existed is discarded and named.</span>
+            </div>
+            <div class="evirow" style="grid-template-columns:28px 1fr">
+              <span class="mono dim">3</span>
+              <span>The tree at that exact commit is fetched over plain git, with no account and no quota,
+                so what is read is the repository rather than somebody's index of it.</span>
+            </div>
+            <div class="evirow" style="grid-template-columns:28px 1fr">
+              <span class="mono dim">4</span>
+              <span>Every candidate file is confirmed against its own contents. A scheme named by a path or
+                declared in a build file counts fully. A scheme named only in a comment counts as talk.
+                A scheme that is a substring of an ordinary word is thrown away.</span>
+            </div>
+            <div class="evirow" style="grid-template-columns:28px 1fr">
+              <span class="mono dim">5</span>
+              <span>What survives is placed on the layer of the stack it belongs to, and the position is the
+                weighted sum of how far each layer has climbed.</span>
+            </div>
+          </div>
+        </div>
+        <div class="note">
+          <b>The number thrown away is published beside the number kept.</b>
+          An early pass of this index scored one network 61.67 on 161 files. The evidence was a
+          signature scheme matching inside the word realms. The same network now reads 53.33 on
+          48 confirmed files with 127 rejected. A ranking that cannot show its rejections is a
+          ranking that has not checked itself.
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- SIGNING KITS -->
+  <section id="tab-sdk" class="hidden">
+    <div class="boardhead">
+      <h2>What people actually sign with</h2>
+      <span class="hint">Read from each kit the same way the nodes are read. A kit that cannot sign post quantum holds down every network reached through it.</span>
+    </div>
+    <table>
+      <thead><tr><th>Kit</th><th>Verdict</th><th>Signs with</th><th>Origin</th><th>Networks held</th><th class="num">Ceiling</th></tr></thead>
+      <tbody id="sdkrows"></tbody>
+    </table>
+    <div class="note">
+      <b>Web3.js signs with ECDSA over secp256k1 and has no post quantum path.</b>
+      It is read here rather than assumed, and the reading is the same one applied to a node.
+      A network reached only through kits like it cannot be credited with protecting an
+      account, however much its node carries, because no transaction arriving at that network
+      was signed by anything else. Where a network offers a post quantum kit beside a classical
+      one the better kit decides, since a user who wants protection can have it.
+    </div>
+  </section>
+
+  <!-- BRIDGES -->
+  <section id="tab-bridges" class="hidden">
+    <div class="boardhead">
+      <h2>Crossings</h2>
+      <span class="hint">More value has been taken through bridges than through everything else combined, and that was with classical cryptography intact.</span>
+    </div>
+    <table>
+      <thead><tr><th>Crossing</th><th>Strength</th><th>Secured by</th><th>Scheme</th><th>Networks</th><th>Source</th></tr></thead>
+      <tbody id="bridgerows"></tbody>
+    </table>
+    <div class="note">
+      <b>A chain is reachable through its weakest crossing.</b>
+      A network can move its own signatures to a lattice scheme and still be reached through a
+      committee holding elliptic curve keys, and anyone using that crossing is protected by the
+      weaker of the two. That is why the crossing a chain carries on the board is the weakest one
+      in use rather than the best one available.
+    </div>
+  </section>
+
+  <!-- CONTRIBUTIONS -->
+  <section id="tab-contrib" class="hidden">
+    <div class="boardhead">
+      <h2>Quantova, against the stacks it works on</h2>
+      <span class="hint">Original work only. Forks of other projects are excluded.</span>
+    </div>
+    <div class="contrib" id="contriblist"></div>
+    <div class="note">
+      <b>Quantova is on mainnet and sits on the board as a mainnet network.</b>
+      Chain Q-Mainnet-1 answers, its head is advancing, and that is what places it rather than
+      anything it says about itself. Its build is marked unpinned, because the interface
+      reports a node version rather than the commit, so the code it runs cannot yet be tied to
+      the source read here. That is a gap in the interface and not in the work, and it closes
+      the moment the node publishes its build. Forks of other projects are excluded
+      throughout, because an index that credited a fork with upstream's work would be wrong
+      about everyone.
+    </div>
+  </section>
+
+  <!-- DEADLINES -->
+  <section id="tab-deadlines" class="hidden">
+    <div class="boardhead"><h2>The dates this index counts against</h2></div>
+    <table>
+      <thead><tr><th>Date</th><th>Requirement</th><th>Source</th><th class="num">Days</th></tr></thead>
+      <tbody id="deadrows"></tbody>
+    </table>
+    <div class="note">
+      <b>No date is given for when an attack arrives, because nobody knows it.</b>
+      A predicted date would be the same kind of claim this index exists to refuse. The clocks
+      above count toward published regulatory deadlines, which are facts, and the gauge reads
+      exposure out of the index itself, which is measured rather than forecast.
+    </div>
+  </section>
+
+  <section id="tab-limits" class="hidden">
+    <div class="boardhead">
+      <h2>What this index cannot tell you</h2>
+      <span class="hint">Published because a limitation a reader discovers themselves costs more than one they were told.</span>
+    </div>
+    <div class="contrib">
+      <div class="cwork"><b>Chains that will not say what they run</b>
+        <p>Most networks report a version rather than the commit their build was made from. Where that
+        version resolves to a published tag the reading holds. Where it does not, the newest release is
+        read instead and every layer is capped below mainnet, because code a project published is not
+        proof of code a network is running.</p>
+        <span class="meta">affects every chain not marked build pinned</span></div>
+      <div class="cwork"><b>Third party cryptography</b>
+        <p>A chain is credited only with work published by its own organisation. A network relying on a
+        library somebody else maintains is relying on it, which is recorded, but the work in it belongs to
+        that project and crediting the chain would repeat the fork error quietly.</p>
+        <span class="meta">blst, liboqs and libraries like them</span></div>
+      <div class="cwork"><b>Networks with no address left</b>
+        <p>Four networks cannot be asked what they are running. Chia secures its node interface with mutual
+        TLS by design. Canton is permissioned and refuses an anonymous caller. Blast had every public address
+        withdrawn, two providers answer that they no longer serve it and the project's own address stopped
+        resolving. Kadena's node domain has gone entirely. They show a dash rather than a cross, because not
+        assessed and still classical are opposite claims.</p>
+        <span class="meta">chia, canton, blast, kadena</span></div>
+      <div class="cwork"><b>Source that is not public</b>
+        <p>A chain can decline to publish its code. That is its right and it is also a finding, since nobody
+        outside the project can verify what its network runs. Those chains carry a lock rather than a score.</p>
+        <span class="meta">injective</span></div>
+      <div class="cwork"><b>One reader, two implementations</b>
+        <p>Every finding is checked by a second reader that shares no code with the first and reaches the file
+        by a different route. Where they disagree the figure is withheld. Both were written by the same author,
+        which is a real weakness, and ground truth supplied by the chains themselves would close it.</p>
+        <span class="meta">the strongest control here, and still not independent</span></div>
+      <div class="cwork"><b>What a score is not</b>
+        <p>A position is a published function over findings, each of which carries a hash anybody can
+        reproduce. It is not a security audit, not a prediction, and not advice. Two readers holding the same
+        receipts will compute the same number, and anyone disputing it is disputing the weighting, which is
+        public, rather than the data.</p>
+        <span class="meta">facts are citable, judgments are recomputable</span></div>
+    </div>
+
+    <div class="boardhead" style="margin-top:26px">
+      <h2>Carrying this index</h2>
+      <span class="hint">Everything here is public and anybody may serve it. Nothing is behind a key and nothing is rate limited.</span>
+    </div>
+    <div class="contrib">
+      <div class="cwork"><b>One row for each network</b>
+        <p>Every headline figure, the version each network reports, the commit it resolved to, the rung each
+        layer reached, the weakest hash, the weakest parameter set, the key exposure and the signing kit
+        ceiling. Around three hundred kilobytes, which is a file anybody can fetch on a schedule.</p>
+        <span class="meta"><a href="/quantum-summary.json">glerx.com/quantum-summary.json</a></span></div>
+      <div class="cwork"><b>Every finding with its receipt</b>
+        <p>The whole reading, file by file. Each finding carries the repository, the commit, the path and the
+        hash git itself gives that file, so any figure on this board can be reproduced against the public
+        source without asking this index for anything.</p>
+        <span class="meta"><a href="/quantum.json">glerx.com/quantum.json</a></span></div>
+      <div class="cwork"><b>The signing kits</b>
+        <p>Every kit a network is reached through, read at its own published release, with what it can and
+        cannot sign. A kit that signs classically caps the account layers of every chain it serves.</p>
+        <span class="meta"><a href="/quantum_sdks.json">glerx.com/quantum_sdks.json</a></span></div>
+      <div class="cwork"><b>A socket that pushes</b>
+        <p>A plain WebSocket. It sends the index when it changes and nothing in between. Ask for the short
+        form with a query and it sends one line for each network rather than the whole reading.</p>
+        <span class="meta">wss://glerx.com/quantum-stream and wss://glerx.com/quantum-stream?summary</span></div>
+      <div class="cwork"><b>Verifying a figure</b>
+        <p>Take any finding, run <span class="mono">curl</span> on its raw address and pipe it through
+        <span class="mono">git hash-object</span>. The forty characters that come back are the ones published
+        beside it. Nothing in this index asks to be trusted.</p>
+        <span class="meta">every receipt carries the command that checks it</span></div>
+      <div class="cwork"><b>What a withheld row means</b>
+        <p>A network that fails any publication check carries no figure at all, and the check it failed is
+        printed in its place. A withheld row is not a low score, it is a reading this index will not stand
+        behind yet.</p>
+        <span class="meta">the reason is in withheld_because</span></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    Read from the running build of each network and from the public source at the commit that
+    build was made from. Figures carry the moment they were taken. A network that could not be
+    reached keeps no position rather than an assumed one.
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* The page holds no live price lane and opens no socket. It reads one file,
+   only while it is the view on screen, and stops the moment it is not. Nothing
+   here touches a feed the rest of the index depends on. */
+var DATA = null, KITS = null, POLL = null, OPEN = {};
+
+var DEADLINES = [
+  ["2030-12-31", "Quantum vulnerable public key cryptography deprecated", "NIST IR 8547", "c-2030"],
+  ["2031-12-31", "Federal high impact systems signing post quantum", "EO 14412, OMB M 26 15", "c-2031"],
+  ["2035-12-31", "The same algorithms disallowed outright", "NIST IR 8547", "c-2035"]
+];
+
+function days(iso){
+  var t = Date.parse(iso + "T00:00:00Z");
+  return Math.max(0, Math.ceil((t - Date.now()) / 86400000));
+}
+function pad(n, w){ n = String(n); while(n.length < w) n = "0" + n; return n; }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function clocks(){
+  for(var i=0;i<DEADLINES.length;i++){
+    var el = document.getElementById(DEADLINES[i][3]);
+    if(el) el.textContent = pad(days(DEADLINES[i][0]), 4);
+  }
+  var tb = document.getElementById("deadrows");
+  if(tb && !tb.childNodes.length){
+    var h = "";
+    for(var j=0;j<DEADLINES.length;j++){
+      var d = DEADLINES[j];
+      h += '<tr><td class="mono">' + d[0] + '</td><td>' + esc(d[1]) +
+           '</td><td class="dim">' + esc(d[2]) + '</td><td class="num mono">' +
+           days(d[0]) + '</td></tr>';
+    }
+    tb.innerHTML = h;
+  }
+}
+
+function gauge(pct){
+  /* the arc is a half circle of radius 47, so its length is pi times 47 */
+  var LEN = Math.PI * 47, el = document.getElementById("g-arc");
+  if(el) el.setAttribute("stroke-dasharray", (LEN * pct / 100).toFixed(1) + " 999");
+  var n = document.getElementById("g-num");
+  if(n) n.textContent = Math.round(pct);
+  var lab = document.getElementById("g-label");
+  if(lab){
+    lab.textContent = pct >= 80 ? "Severe" : pct >= 60 ? "High"
+                    : pct >= 40 ? "Elevated" : pct >= 20 ? "Moderate" : "Contained";
+  }
+}
+
+function stageName(n, model){
+  var s = (model && model.stages) || [];
+  for(var i=0;i<s.length;i++) if(s[i][0] === n) return s[i][1];
+  return String(n);
+}
+
+function layers(model){
+  var box = document.getElementById("layerlist");
+  if(!box || !model) return;
+  var h = "", L = model.layers || [];
+  for(var i=0;i<L.length;i++){
+    h += '<div class="layer"><span class="layer-n">' + esc(L[i].name) +
+         '</span><span class="layer-w">' + L[i].weight + '</span></div>';
+  }
+  box.innerHTML = h;
+  var lad = document.getElementById("ladder"), s = model.stages || [], g = "";
+  for(var j=0;j<s.length;j++){
+    g += '<div class="rung"><b>' + s[j][0] + '</b><span><strong>' + esc(s[j][1]) +
+         '</strong>, ' + esc(s[j][2]) + '</span></div>';
+  }
+  if(lad) lad.innerHTML = g;
+  var ck = document.getElementById("codekey");
+  if(ck){
+    var c = "";
+    for(var z=0;z<L.length;z++)
+      c += '<span><b>' + esc(L[z].code || "") + '</b> ' + esc(L[z].name) + '</span>';
+    ck.innerHTML = c;
+  }
+  var tl = document.getElementById("tierlist"), T = model.tiers || [], q = "";
+  for(var m=0;m<T.length;m++){
+    q += '<div class="rung"><b>' + Math.round(T[m][3]*100) + '</b><span><strong>' +
+         esc(T[m][0]) + '</strong>, ' + esc(T[m][2]) + '</span></div>';
+  }
+  if(tl) tl.innerHTML = q;
+}
+
+/* Everything this index established about one network, with the address
+   behind each figure. The reading was being computed in full and shown as
+   ten dots and a number, so a reader who wanted to check a figure had
+   nothing to check it against and nobody could cite the board. */
+function drow(k, v, cls){
+  if(v === null || v === undefined || v === "") return "";
+  return '<div class="drow"><span>' + esc(k) + '</span><span' +
+         (cls ? ' class="' + cls + '"' : '') + '>' + v + '</span></div>';
+}
+function dlink(url, text){
+  return '<a href="' + esc(url) + '" target="_blank" rel="noopener">' +
+         esc(text) + '</a>';
+}
+function dossier(r, model){
+  var h = '<div class="dgrid">';
+
+  /* half one, what the network says it is running */
+  h += '<div class="dcard"><h5>What this network is running</h5>';
+  h += drow("Tier", '<span class="tag ' +
+       (r.tier === "mainnet" ? "live" : r.tier === "testnet" ? "part" : "none") +
+       '">' + esc(r.tier || "none") + '</span>');
+  h += drow("Version it reports", r.version ? '<span class="mono">' +
+       esc(r.version) + '</span>' : null);
+  if(r.client)
+    h += drow("Software answering", '<span class="mono">' + esc(r.client) + '</span>');
+  /* What the node actually replied, kept whole. A version that does not match
+     a tag the project published is thrown out, which is right, and it used to
+     take the whole answer with it, so sixty one networks carried no record of
+     what they had said. Most of them had said something true. */
+  if(r.reported_by_node)
+    h += drow("Its own words", '<span class="mono">' + esc(r.reported_by_node) + '</span>');
+  if(r.running_commit)
+    h += drow("Build", '<span class="mono">' + (r.commit_url
+         ? dlink(r.commit_url, r.running_commit.slice(0,12))
+         : esc(r.running_commit.slice(0,12))) + '</span>');
+  h += drow("Pinned to a build", r.build_pinned
+       ? '<span class="dgood">yes</span>'
+       : '<span class="dwarn">no, every layer is capped below mainnet</span>');
+  h += drow("Chain id", r.chain_id ? '<span class="mono">' + esc(String(r.chain_id)) + '</span>' : null);
+  if(r.height != null)
+    h += drow("Head", '<span class="mono">' + esc(String(r.height)) + '</span>' +
+         (r.advancing === true ? ' <span class="dgood">advancing</span>'
+          : r.advancing === false ? ' <span class="dbad">not advancing</span>'
+          : ' <span class="dwarn">movement not shown</span>'));
+  if(r.height_at_last_pass != null)
+    h += drow("Head last pass", '<span class="mono">' +
+         esc(String(r.height_at_last_pass)) + '</span>' +
+         (r.height != null ? ', ' + (r.height - r.height_at_last_pass) +
+          ' blocks since' : ''));
+  if(r.operators != null)
+    h += drow("Operators asked", '<span class="mono">' + r.operators + '</span>' +
+         (r.agree != null ? ', ' + r.agree + ' agreeing' : '') +
+         (r.split ? ' <span class="dwarn">they do not agree</span>' : ''));
+  if(r.single_operator)
+    h += drow("Answered on", '<span class="mono">' + esc(r.single_operator) + '</span>');
+  if(r.read_at)
+    h += drow("Read at", '<span class="mono">' + esc(r.read_at.replace("T"," ").replace("Z"," UTC")) + '</span>');
+  if(r.resolved_by) h += '<div class="dnote">' + esc(r.resolved_by) + '.</div>';
+  if(r.head_why) h += '<div class="dnote">' + esc(r.head_why) + '.</div>';
+  if(r.spread && r.spread.length > 1){
+    h += '<div class="dlist">';
+    for(var sp=0; sp<r.spread.length; sp++)
+      h += '<span>' + esc(r.spread[sp].version || "no version") + ' on ' +
+           r.spread[sp].operators + ' operator' +
+           (r.spread[sp].operators === 1 ? '' : 's') + '</span>';
+    h += '</div>';
+  }
+  if(r.discarded && r.discarded.length){
+    h += '<div class="dlist">';
+    for(var dq=0; dq<r.discarded.length && dq<4; dq++)
+      h += '<span>' + esc(r.discarded[dq].operator || "an operator") +
+           ' claimed ' + esc(r.discarded[dq].claimed || "a version") +
+           ' and was thrown out, ' + esc(r.discarded[dq].why || "") + '</span>';
+    h += '</div>';
+  }
+  if(r.note) h += '<div class="dnote dwarn">' + esc(r.note) + '</div>';
+  h += '</div>';
+
+  /* half two, the source that was read at that build */
+  h += '<div class="dcard"><h5>What was read</h5>';
+  if(r.repo) h += drow("Node repository", dlink(r.repo_url || ("https://github.com/" + r.repo), r.repo));
+  var cr = r.crypto_repos || [];
+  h += drow("Repositories beyond the node", '<span class="mono">' + cr.length + '</span>');
+  h += drow("Findings kept", '<span class="mono">' + ((r.evidence||[]).length) + '</span>');
+  h += drow("Candidates thrown away", '<span class="mono">' + (r.rejected||0) + '</span>');
+  if((r.primitives||[]).length)
+    h += drow("Post quantum schemes found", '<span class="mono">' + esc(r.primitives.join(" ")) + '</span>');
+  var cc = r.crosscheck;
+  if(cc && cc.checked != null)
+    h += drow("Second reader", '<span class="mono">' + cc.checked + '</span> checked, ' +
+         '<span class="' + (cc.disagree ? "dwarn" : "dgood") + '">' + cc.agree +
+         ' agree</span>' + (cc.disagree ? ', ' + cc.disagree + ' differ' : '') +
+         (cc.hash_mismatches ? ', <span class="dbad">' + cc.hash_mismatches +
+          ' hashes do not match</span>' : ''));
+  if(r.source_private)
+    h += '<div class="dnote dbad">The source is not public, so nobody outside this project can verify what its network runs.</div>';
+  if(cr.length){
+    h += '<div class="dlist">';
+    for(var c=0; c<cr.length && c<8; c++)
+      h += '<span>' + dlink("https://github.com/" + cr[c].repo +
+           (cr[c].commit ? "/tree/" + cr[c].commit : ""), cr[c].repo) +
+           (cr[c].files != null ? ', ' + cr[c].files + ' file' +
+            (cr[c].files === 1 ? '' : 's') : '') +
+           (cr[c].pinned ? ' pinned' : ' unpinned') + '</span>';
+    if(cr.length > 8) h += '<span>and ' + (cr.length - 8) + ' more</span>';
+    h += '</div>';
+  }
+  h += '</div>';
+
+  /* what was measured rather than found */
+  h += '<div class="dcard"><h5>What was measured</h5>';
+  var hr = r.hash_reading;
+  /* NIST IR 8547 assigns a preimage strength and does not halve it for
+     Grover, and this index follows the standard rather than the folk reading
+     of it. The row used to print the collision bound under the words after
+     Grover, which named the wrong attack for the wrong figure. */
+  if(hr && hr.named)
+    h += drow("Weakest hash", '<span class="mono">' + esc(hr.named) + '</span> at ' +
+         hr.bits + ' bits. <span class="' + (hr.strong ? "dgood" : hr.holds ? "dwarn" : "dbad") +
+         '">Preimage ' + (hr.preimage != null ? hr.preimage : hr.bits) + ' bits' +
+         (hr.category != null ? ' at NIST category ' + hr.category : '') + '</span>' +
+         (hr.collision != null ? ', collision ' + hr.collision + ' bits' : ''));
+  var ex = r.exposure;
+  if(ex && ex.state)
+    h += drow("Key exposure", '<span class="' +
+         (ex.state === "protected" ? "dgood" :
+          ex.state === "hashed until spend" ? "dwarn" :
+          ex.state === "not determined" ? "dwarn" : "dbad") + '">' + esc(ex.state) +
+         '</span>' + (ex.window ? ', ' + esc(ex.window) : '') +
+         (ex.why ? '<div class="dnote">' + esc(ex.why) + '</div>' : ''));
+  h += drow("Signing kit ceiling", r.sdk_ceiling != null
+       ? '<span class="mono ' + (r.sdk_ceiling >= 1 ? "dgood" :
+          r.sdk_ceiling > 0 ? "dwarn" : "dbad") + '">' + r.sdk_ceiling + '</span>'
+       : '<span class="dwarn">not read</span>');
+  if(r.hybrid) h += drow("Hybrid", '<span class="dgood">classical and post quantum together</span>');
+  /* The parameter set decides the strength, not the scheme name. A chain
+     running ML-DSA-44 and a chain running ML-DSA-87 both say ML-DSA and are
+     two NIST categories apart, so the weakest set actually in use is the
+     figure that matters and it is published with the file it was read in. */
+  var pm = r.parameters;
+  if(pm && pm.lowest_named){
+    var pcite = null, pc = pm.cited || [];
+    for(var pz=0; pz<pc.length; pz++)
+      if(pc[pz].set === pm.lowest_named && pc[pz].url){ pcite = pc[pz]; break; }
+    h += drow("Weakest parameter set", '<span class="mono">' +
+         (pcite ? dlink(pcite.url, pm.lowest_named) : esc(pm.lowest_named)) +
+         '</span>' + (pm.lowest_category != null ? ', NIST category ' +
+          pm.lowest_category : '') +
+         (pm.lowest_equiv ? ', about ' + esc(pm.lowest_equiv) : ''));
+    if((pm.sets||[]).length)
+      h += drow("Every set in use", '<span class="mono">' + esc(pm.sets.join(" ")) + '</span>');
+  }
+  var bw = r.bridge_weakest;
+  if(bw && bw.name)
+    h += drow("Weakest bridge", esc(bw.name) + ' <span class="' +
+         (bw.strength === "weak" ? "dbad" : "dwarn") + '">' + esc(bw.strength || "") +
+         '</span>' + (bw.scheme ? ', <span class="mono">' + esc(bw.scheme) + '</span>' : ''));
+  if((r.bridges||[]).length)
+    h += drow("Bridges that reach it", '<span class="mono">' + r.bridges.length + '</span>');
+  var sv = r.sovereignty;
+  if(sv && sv.axes){
+    var ax = ["node","vm","language","sdk"], own = [];
+    for(var a=0;a<ax.length;a++)
+      if(sv.axes[ax[a]] && sv.axes[ax[a]].own) own.push(ax[a]);
+    h += drow("Its own work", own.length
+         ? '<span class="mono">' + esc(own.join(" ")) + '</span>, ' + own.length + ' of 4'
+         : '<span class="dwarn">none of the four, it moves when its upstream moves</span>');
+    if(sv.derived_from)
+      h += '<div class="dnote">Forked from ' + esc(sv.derived_from) + '.</div>';
+  }
+  if(ex && ex.why) h += '<div class="dnote">' + esc(ex.why) + '</div>';
+  if(hr && hr.note) h += '<div class="dnote">' + esc(hr.note) + '</div>';
+  if(r.sdk_note) h += '<div class="dnote">' + esc(r.sdk_note) + '</div>';
+  if(pm && pm.why) h += '<div class="dnote">' + esc(pm.why) + '</div>';
+  if(bw && bw.why) h += '<div class="dnote">' + esc(bw.why) + '</div>';
+  h += '</div>';
+
+  /* how far the reading reached, and when the record starts */
+  h += '<div class="dcard"><h5>How complete this reading is</h5>';
+  if(r.coverage != null)
+    h += drow("Accuracy", '<span class="mono">' + r.coverage + '</span>' +
+         (r.coverage_band ? ', ' + esc(r.coverage_band) : ''));
+  h += drow("Headline rung", esc(stageName(r.stage, model)) +
+       (r.weakest_name ? ', weakest layer ' + esc(r.weakest_name) : ''));
+  if(r.genesis)
+    h += drow("Opened to the public", '<span class="mono">' + esc(r.genesis) + '</span>' +
+         (r.age_days != null ? ', ' + r.age_days + ' days' : ''));
+  /* Nineteen networks start their record before the day the board carries as
+     their opening and one starts five years after it, so the sentence saying
+     which block was read and why belongs beside the date rather than only
+     where the date is missing. A five year gap with no explanation beside it
+     reads as a fault in the index. */
+  if(r.first_block_at){
+    var gap = (r.first_block_days != null && r.age_days != null)
+              ? r.age_days - r.first_block_days : null;
+    h += drow("Its record starts", '<span class="mono">' + esc(r.first_block_at) + '</span>' +
+         (r.first_block_days != null ? ', ' + r.first_block_days + ' days' : '') +
+         (gap ? ' <span class="dwarn">' + Math.abs(gap) + ' days ' +
+                (gap < 0 ? 'before' : 'after') +
+                ' the day it says it opened</span>' : '') +
+         (r.first_block_why ? '<div class="dnote">' + esc(r.first_block_why) + '</div>' : ''));
+  }
+  if(r.node_lang) h += drow("Node written in", esc(r.node_lang));
+  if(r.contract_lang) h += drow("Contracts written in", esc(r.contract_lang));
+  if(r.stale) h += drow("Freshness", '<span class="dwarn">carried from an earlier reading</span>');
+  if((r.coverage_why||[]).length){
+    h += '<div class="dlist">';
+    for(var w=0; w<r.coverage_why.length; w++)
+      h += '<span>' + esc(r.coverage_why[w]) + '</span>';
+    h += '</div>';
+  }
+  if(r.first_block_why && !r.first_block_at)
+    h += '<div class="dnote">' + esc(r.first_block_why) + '</div>';
+  h += '</div>';
+
+  return h + '</div>';
+}
+
+
+function evidence(r, model){
+  /* every layer of the stack gets its own card, its own rung, and its own way
+     into the code that put it there. A reader who wants to check consensus
+     opens consensus, not a flat list of every file the chain holds. */
+  var L = (model && model.layers) || [];
+  var ev = r.evidence || [];
+  var byLayer = {};
+  for(var i=0;i<ev.length;i++){
+    var ls = layersOf(ev[i]);
+    if(!ls.length) ls = ["_none"];
+    for(var z=0;z<ls.length;z++)
+      (byLayer[ls[z]] = byLayer[ls[z]] || []).push(ev[i]);
+  }
+  /* The clearest file first, by the same two rules the reader itself uses.
+     The project's own code before anybody else's, the implementation before
+     the test that exercises it, and code before a comment about code. This
+     page used to sort on the ground alone, so a layer could open on a vendored
+     C file or on a test while the implementation sat further down the list. */
+  var rank = {code:0, path:1, dependency:2, comment:3};
+  function clearest(a, b){
+    var ao = (a.ours === false) ? 1 : 0, bo = (b.ours === false) ? 1 : 0;
+    if(ao !== bo) return ao - bo;
+    var ax = a.exercising ? 1 : 0, bx = b.exercising ? 1 : 0;
+    if(ax !== bx) return ax - bx;
+    var ag = (rank[a.ground] == null) ? 4 : rank[a.ground];
+    var bg = (rank[b.ground] == null) ? 4 : rank[b.ground];
+    if(ag !== bg) return ag - bg;
+    return (a.path || "").length - (b.path || "").length;
+  }
+
+  var h = '<div class="evi">';
+  h += '<h4>Everything established about this network, with the address behind each figure</h4>';
+  h += dossier(r, model);
+  h += '<h4>The stack, layer by layer, with the work behind each one</h4>';
+  h += '<div class="lgrid">';
+
+  for(var k=0;k<L.length;k++){
+    var L0 = L[k];
+    var st = (r.layers || {})[L0.id] || {stage:0, files:0};
+    var files = (byLayer[L0.id] || []).slice().sort(clearest);
+    var lead = files[0];
+    var schemes = {};
+    for(var m=0;m<files.length;m++)
+      for(var n=0;n<(files[m].schemes||[]).length;n++) schemes[files[m].schemes[n]] = 1;
+    var sl = Object.keys(schemes);
+    var on = st.stage >= 4, part = st.stage >= 2;
+
+    h += '<div class="lcard' + (on ? ' on' : part ? ' part' : '') + '">';
+    h += '<div class="lhead"><b>' + esc(L0.name) + '</b><span class="lw">' + L0.weight + '</span></div>';
+    h += '<div class="lstage"><span class="tag ' + (on ? "live" : part ? "part" : "none") +
+         '">' + esc(stageName(st.stage, model)) + '</span>' +
+         (sl.length ? '<span class="mono lsch">' + esc(sl.join(" ")) + '</span>' : '') + '</div>';
+    h += '<p class="lwhat">' + esc(L0.what) + '</p>';
+
+    /* The post quantum work first, then the cryptography that is still
+       classical, each one opening on the exact commit it was read at. A layer
+       with no post quantum work still has code, and sending a reader away with
+       a sentence and no address was the whole of what this board offered on
+       most of its rows. */
+    var pqf = [], clf = [];
+    for(var y=0;y<files.length;y++)
+      ((files[y].schemes || []).length ? pqf : clf).push(files[y]);
+    var shown = pqf.concat(clf);
+    lead = shown[0];
+    if(lead && lead.url){
+      h += '<a class="lbtn" href="' + esc(lead.url) + '" target="_blank" rel="noopener">' +
+           ((lead.schemes || []).length ? 'Open the post quantum code'
+                                        : 'Open the code that is still classical') +
+           '<span class="lbtn-p">' + esc((lead.repo ? lead.repo + "/" : "") +
+             lead.path) + '</span></a>';
+      if(shown.length > 1){
+        h += '<div class="lmore">' + (shown.length - 1) + ' more file' +
+             (shown.length > 2 ? 's' : '') + ' on this layer';
+        for(var q=1;q<shown.length && q<6;q++){
+          h += '<a href="' + esc(shown[q].url) + '" target="_blank" rel="noopener">' +
+               esc((shown[q].repo ? shown[q].repo + "/" : "") + shown[q].path) + '</a>';
+        }
+        h += '</div>';
+      }
+      if(!pqf.length)
+        h += '<div class="lnone">No post quantum work on this layer in the build ' +
+             'this network is running.</div>';
+    } else if(r.commit_url){
+      h += '<a class="lbtn" href="' + esc(r.commit_url) + '" target="_blank" rel="noopener">' +
+           'Open the build this network is running' +
+           '<span class="lbtn-p">' + esc(r.repo || "") + '</span></a>';
+      h += '<div class="lnone">Nothing was found on this layer in that build, ' +
+           'neither post quantum work nor classical cryptography.</div>';
+    } else {
+      h += '<div class="lnone">The stack could not be opened, so this layer ' +
+           'was not assessed.</div>';
+    }
+    h += '</div>';
+  }
+  h += '</div>';
+
+  if(r.rejected){
+    h += '<div class="evinone">' + r.rejected +
+         ' candidate matches were examined and thrown away, because the scheme appeared as part of an ordinary word rather than as cryptography.</div>';
+  }
+  /* Two dates, because they are two different facts. The launch day is when
+     the public could use the chain. The first block is where the record
+     starts, and the record is what a quantum machine would be able to reach
+     back through. Several of these chains were producing blocks for months
+     before the day they say they started. */
+  if(r.genesis || r.first_block_at){
+    h += '<div class="evinone">';
+    if(r.genesis)
+      h += 'Opened to the public <b>' + esc(r.genesis) + '</b>' +
+           (r.age_days != null ? ', ' + r.age_days + ' days ago' : '');
+    if(r.first_block_at)
+      h += (r.genesis ? '. ' : '') + 'Its own record starts <b>' +
+           esc(r.first_block_at) + '</b>' +
+           (r.first_block_days != null ? ', ' + r.first_block_days + ' days ago' : '') +
+           (r.first_block_why ? ', ' + esc(r.first_block_why) : '');
+    else if(r.first_block_why)
+      h += '. ' + esc(r.first_block_why);
+    h += '</div>';
+  }
+  if(r.carried){
+    h += '<div class="evinone">This reading was taken by the previous pass. ' +
+         'The pass running now has not reached this network yet.</div>';
+  }
+  if(r.commit_url){
+    h += '<div class="evinone">Read at <a href="' + esc(r.commit_url) +
+         '" target="_blank" rel="noopener">' + esc((r.running_commit||"").slice(0,12)) +
+         '</a>' + (r.resolved_by ? ', ' + esc(r.resolved_by) : '') + '</div>';
+  }
+  return h + '</div>';
+}
+
+var HC = null;
+function hcard(){ return HC || (HC = document.getElementById("hcard")); }
+
+function hcShow(html, ev){
+  var c = hcard();
+  if(!c) return;
+  c.innerHTML = html;
+  c.classList.add("on");
+  c.setAttribute("aria-hidden", "false");
+  hcMove(ev);
+}
+function hcMove(ev){
+  var c = hcard();
+  if(!c || !c.classList.contains("on")) return;
+  var pad = 14, w = c.offsetWidth, h = c.offsetHeight;
+  var x = ev.clientX + pad, y = ev.clientY + pad;
+  if(x + w > window.innerWidth - 8) x = ev.clientX - w - pad;
+  if(y + h > window.innerHeight - 8) y = ev.clientY - h - pad;
+  c.style.left = Math.max(8, x) + "px";
+  c.style.top = Math.max(8, y) + "px";
+}
+function hcHide(){
+  var c = hcard();
+  if(!c) return;
+  c.classList.remove("on");
+  c.setAttribute("aria-hidden", "true");
+}
+document.addEventListener("mousemove", function(e){
+  var t = e.target.closest ? e.target.closest("[data-hc]") : null;
+  if(!t){ hcHide(); return; }
+  if(t.__hc !== true){
+    t.__hc = true;
+    hcShow(decodeURIComponent(t.getAttribute("data-hc")), e);
+    setTimeout(function(){ t.__hc = false; }, 0);
+  }
+  hcMove(e);
+});
+document.addEventListener("scroll", hcHide, true);
+
+function sideList(items, cls, label){
+  if(!items || !items.length) return "";
+  var h = '<div class="side ' + cls + '"><b>' + esc(label) + '</b>';
+  for(var i=0;i<items.length && i<5;i++){
+    var it = items[i];
+    var what = it.schemes ? it.schemes.join(" ") : (it.scheme || "");
+    h += '<div class="side-row"><span class="s-sch">' + esc(what) + '</span>' +
+         '<span class="s-path">' + esc((it.repo ? it.repo + "/" : "") +
+           (it.path||"")) + '</span></div>';
+    if(it.breaks) h += '<div class="s-br">' + esc(it.breaks) + '</div>';
+  }
+  return h + '</div>';
+}
+
+function layerCard(L0, st, mk, best, r, lk){
+  var h = '<h5>' + esc(L0.name) + '</h5><div class="hc-code">' +
+          esc(L0.code || "") + ' &middot; weight ' + L0.weight + '</div>';
+  h += '<div class="hc-state"><i class="m ' + mk[0] + '">' + mk[1] +
+       '</i><span class="tag ' + mk[0] + '">' + esc(mk[2]) + '</span></div>';
+  h += '<p>' + esc(L0.what) + '</p>';
+  var schemes = {};
+  var ev = r.evidence || [];
+  for(var i=0;i<ev.length;i++){
+    if(!servesLayer(ev[i], L0.id)) continue;
+    for(var j=0;j<(ev[i].schemes||[]).length;j++) schemes[ev[i].schemes[j]] = 1;
+  }
+  var sl = Object.keys(schemes);
+  h += '<div class="hc-rows">';
+  h += '<div class="hc-row"><span>Files confirmed</span><span>' + (st.files||0) + '</span></div>';
+  if(sl.length) h += '<div class="hc-row"><span>Schemes</span><span>' + esc(sl.join(" ")) + '</span></div>';
+  h += '<div class="hc-row"><span>Build pinned</span><span>' + (r.build_pinned ? "yes" : "no") + '</span></div>';
+  h += '</div>';
+  // both sides, cited, because a netted figure hides the trade
+  h += sideList(st.strong, "good", "Protecting this layer" +
+       (st.strong_count > 5 ? " (" + st.strong_count + ")" : ""));
+  h += sideList(st.weak, "bad", "Still classical here" +
+       (st.weak_count > 5 ? " (" + st.weak_count + ")" : ""));
+  if(st.state)
+    h += '<div class="hc-cls" style="color:var(--t2)"><b>' + esc(st.state) +
+         '</b>. ' + esc(st.why || "") + '</div>';
+  if(st.weakest)
+    h += '<div class="hc-cls" style="color:var(--t2)">Weakest crossing, <b>' +
+         esc(st.weakest) + '</b>, ' + esc(st.scheme || "") + '. ' + esc(st.why || "") +
+         (st.url ? '<div class="hc-go">' + esc(st.url) + '</div>' : '') + '</div>';
+  if(st.measured && st.named)
+    h += '<div class="hc-cls" style="color:' + (st.holds ? 'var(--up)' : 'var(--down)') +
+         '">' + esc(st.named) + ' at ' + st.bits + ' bits. Preimage ' +
+         (st.preimage != null ? st.preimage : st.bits) + ' bits' +
+         (st.category != null ? ' at NIST category ' + st.category : '') +
+         (st.collision != null ? ', collision ' + st.collision + ' bits' : '') +
+         '</div>';
+  if(st.capped_by_sdk)
+    h += '<div class="hc-cls">Held down by the signing kit. ' +
+         esc(r.sdk_note || "") + '</div>';
+  if(st.classical && st.classical.length)
+    h += '<div class="hc-cls">Classical still present on this layer: ' +
+         esc(st.classical.join(", ")) + '</div>';
+  /* What this dot opens, printed so a reader knows before clicking. The card
+     follows the pointer and cannot be clicked into, so the address is shown
+     here and the cell itself is the link. */
+  if(lk && lk[0])
+    h += '<div class="hc-go"><b>Opens</b> ' + esc(lk[2]) +
+         (lk[1] ? ', ' + esc(lk[1]) : '') + '<br>' + esc(lk[0]) + '</div>';
+  else if(best && best.url) h += '<div class="hc-go">' + esc(best.path) + '</div>';
+  return h;
+}
+
+/* A finding is placed by the layers it serves, and only by its own path where
+   it serves none. This page read the path alone, so every finding placed by
+   what it protects rather than by where it sits showed on no layer at all,
+   while the count printed beside it was counting them. */
+function layersOf(e){
+  if(e.serves && e.serves.length) return e.serves;
+  return e.layer ? [e.layer] : [];
+}
+function servesLayer(e, lid){
+  return layersOf(e).indexOf(lid) >= 0;
+}
+
+/* Every cell carries an address. A dot that says a layer is classical and
+   offers nothing to open is a claim a reader cannot check, and most of this
+   board was such cells. The order is the strongest post quantum finding on the
+   layer, then the weakest crossing where one was measured, then the classical
+   code that is still sitting there, then the commit the whole reading was
+   taken at. One of those always exists wherever the stack opened at all. */
+function cellLink(st, r){
+  var i, s = (st && st.strong) || [];
+  for(i=0;i<s.length;i++)
+    if(s[i].url) return [s[i].url, s[i].path || "", "the post quantum code on this layer"];
+  if(st && st.url)
+    return [st.url, st.scheme || "", "the weakest crossing on this layer"];
+  var w = (st && st.weak) || [];
+  for(i=0;i<w.length;i++)
+    if(w[i].url) return [w[i].url, w[i].path || "", "the classical code still on this layer"];
+  if(r.commit_url)
+    return [r.commit_url, (r.running_commit || "").slice(0,12),
+            "the build this network is running"];
+  return null;
+}
+
+/* Three of the ten layers are measured rather than counted. Hash strength is a
+   length, key exposure is when the key becomes visible, and a bridge is only
+   as strong as its weakest crossing. None of the three is answered by counting
+   post quantum findings, and each publishes its own reading and its own
+   sentence saying what was measured.
+
+   They were being marked off the finding counts anyway, which no measured
+   layer produces, so every one of them fell to the bottom of the function and
+   read as a layer with no post quantum work. A chain hashing at NIST category
+   5 and hiding its keys behind a preimage problem showed two red marks and a
+   sentence underneath about missing post quantum work that neither layer had
+   ever claimed to have. Seventy nine cells on the board said it. */
+function measuredMark(st, stage){
+  var why = st.why || "";
+  if(stage >= 6) return ["live", "&#10003;", why];
+  if(stage >= 4) return ["work", "!", why];
+  if(stage === 3) return ["mixed", "&#9679;", why];
+  if(stage >= 1) return ["classical", "&#10007;", why];
+  /* A measurement that came back empty is not a measurement that came back
+     bad, so nothing read stays grey and a crossing nobody could reach does
+     too. Only a reading that was taken and failed is red. */
+  if(st.strength === "unknown" || st.state === "not determined" ||
+     (st.named == null && st.state == null && st.weakest == null))
+    return ["unread", "&ndash;", why || "nothing was measured on this layer"];
+  return ["classical", "&#10007;", why || "nothing was measured on this layer"];
+}
+
+function cellMark(st, pinned, readOk, priv){
+  if(priv) return ["private", "&#128274;", "the source is not public, so nobody outside this project can verify it"];
+  if(!readOk) return ["unread", "&ndash;", "not assessed, the stack could not be opened"];
+  var stage = (st && st.stage) || 0;
+  if(st && st.measured) return measuredMark(st, stage);
+  var strong = (st && st.strong_count) || 0, weak = (st && st.weak_count) || 0;
+  /* a layer carrying both is a mixture and says so, because calling it green
+     hides what is still there and calling it red hides the work that was done */
+  if(stage >= 5 && pinned && !weak)
+    return ["live", "&#10003;", "post quantum and nothing classical left on this layer"];
+  if(stage >= 5 && pinned)
+    return ["mixed", "&#9679;", "post quantum in the running build, with " + weak +
+            " classical primitive" + (weak === 1 ? "" : "s") + " still present"];
+  /* Work that is merged and running but that nothing can reach is not the same
+     thing as no work. A wallet library that can only sign the old way used to
+     take the whole rung down with it, and the board then showed a chain's own
+     merged code as a layer that had none. */
+  if(strong && st && st.capped_by_sdk)
+    return ["work", "!", strong + " finding" + (strong === 1 ? "" : "s") +
+            " merged and in the running build, held below reachable because no " +
+            "signing kit on this network can produce one" +
+            (weak ? ", and " + weak + " classical primitive" +
+                    (weak === 1 ? " is" : "s are") + " still here" : "")];
+  if(strong && weak)
+    return ["mixed", "&#9679;", strong + " finding" + (strong === 1 ? "" : "s") +
+            " protecting this layer, " + weak + " classical still here"];
+  if(strong) return ["work", "!", strong + " finding" + (strong === 1 ? "" : "s") +
+                     " on this layer in the running build"];
+  /* The scanner reads the build the network is running and nothing else, so
+     the absence it reports is an absence from that build. Saying a layer has
+     no post quantum work reads as a statement about the project, and work
+     merged after the build the network runs is work this reader has not been
+     shown. */
+  if(weak)   return ["classical", "&#10007;", weak + " classical primitive" +
+                     (weak === 1 ? "" : "s") + " here and no post quantum work " +
+                     "in the build this network is running"];
+  return ["classical", "&#10007;", "no post quantum work in the build this " +
+          "network is running"];
+}
+
+function coverage(r){
+  var got = 0;
+  if(r.build_pinned && r.running_commit) got += 40;
+  else if(r.running_commit) got += 12;
+  var ev = r.evidence || [];
+  if(ev.length) got += 20;
+  var deps = (r.crypto_repos || []).filter(function(d){ return d.files != null; });
+  if(deps.length) got += deps.some(function(d){ return d.pinned; }) ? 20 : 10;
+  if(ev.length){
+    var placed = 0;
+    for(var i=0;i<ev.length;i++) if(layersOf(ev[i]).length) placed++;
+    got += Math.round(20 * placed / ev.length);
+  }
+  return Math.min(100, got);
+}
+
+function board(){
+  if(!DATA) return;
+  var by = DATA.by || [], model = DATA.model || {}, L = model.layers || [];
+  var sov = [], der = [];
+  for(var s0=0;s0<by.length;s0++){
+    var t = ((by[s0].sovereignty || {}).tier) || "unknown";
+    (t === "sovereign" ? sov : der).push(by[s0]);
+  }
+  paintTable("rows", "mhead", "mcols", sov, L, model, by);
+  paintTable("rows2", "mhead2", "mcols2", der, L, model, by);
+  var ck2 = document.getElementById("codekey2"), c2 = "";
+  for(var z2=0;z2<L.length;z2++)
+    c2 += '<span><b>' + esc(L[z2].code || "") + '</b> ' + esc(L[z2].name) + '</span>';
+  if(ck2) ck2.innerHTML = c2;
+  tally(by, model);
+  trust(by);
+}
+
+function paintTable(rowsId, headId, colsId, list, L, model, all){
+  var tb = document.getElementById(rowsId), hd = document.getElementById(headId);
+  if(!tb) return;
+  var by = list;
+
+  var cg = document.getElementById(colsId);
+  if(cg){
+    var cc = '<col class="c-net"><col class="c-stage"><col class="c-lang">';
+    for(var y=0;y<L.length;y++) cc += '<col class="c-lay">';
+    cg.innerHTML = cc + '<col class="c-acc"><col class="c-pos">';
+  }
+  if(hd){
+    var hh = '<th>Network</th><th>Stage</th><th>Built in</th>';
+    for(var a=0;a<L.length;a++)
+      hh += '<th class="lay' + (a === 0 ? ' grp' : '') + '" data-hc="' +
+            encodeURIComponent('<h5>' + esc(L[a].name) + '</h5><div class="hc-code">' +
+              esc(L[a].code||"") + ' &middot; weight ' + L[a].weight +
+              ' of 100</div><p>' + esc(L[a].what) + '</p>') + '">' +
+            esc(L[a].code || L[a].name.slice(0,4).toUpperCase()) + '</th>';
+    hh += '<th class="num grp">Accuracy</th><th class="num">Position</th>';
+    hd.innerHTML = hh;
+  }
+
+  var h = "";
+  for(var i=0;i<by.length;i++){
+    var r = by[i];
+    var readOk = !!(r.running_commit && (r.evidence||[]).length);
+    var held = (r.published === false);
+    var acc = (r.coverage != null) ? r.coverage : coverage(r);
+    h += '<tr class="row" data-i="' + i + '">' +
+      '<td class="net"><b>' + esc(r.name) + '</b> <i class="dim mono">' + esc(r.sym) +
+        '</i>' + (r.layer === 2 ? '<span class="langtag">L2</span>' : '') +
+        ownsDots(r) +
+        (r.carried ? '<span class="upstream" title="read by the previous pass, '
+                   + 'this pass has not reached it yet">last pass</span>' : '') +
+        (r.source_private
+          ? '<span class="upstream">source not public</span>'
+          : ((r.sovereignty||{}).derived_from)
+          ? '<span class="upstream">from ' + esc(r.sovereignty.derived_from) + '</span>' : '') +
+        '</td>' +
+      '<td><span class="tag ' + (r.tier === "mainnet" ? "live" : r.tier === "testnet" ? "part" : "none") +
+        '">' + esc(r.tier) + '</span></td>' +
+      '<td class="dim">' + esc(r.node_lang || "") + '</td>';
+
+    for(var k=0;k<L.length;k++){
+      if(held){
+        h += '<td class="cell' + (k === 0 ? ' grp' : '') + '"><i class="m held">&middot;</i></td>';
+        continue;
+      }
+      var st = (r.layers || {})[L[k].id] || {};
+      var mk = cellMark(st, r.build_pinned, readOk, r.source_private);
+      var best = null;
+      var ev = r.evidence || [];
+      for(var q=0;q<ev.length;q++){
+        if(!servesLayer(ev[q], L[k].id)) continue;
+        if(!best || (ev[q].ground === "path" || ev[q].ground === "dependency")) best = ev[q];
+      }
+      var lk = cellLink(st, r);
+      var card = encodeURIComponent(layerCard(L[k], st, mk, best, r, lk));
+      h += '<td class="cell' + (k === 0 ? ' grp' : '') + '">' + (lk
+        ? '<a class="m ' + mk[0] + '" data-hc="' + card + '" href="' + esc(lk[0]) +
+          '" target="_blank" rel="noopener">' + mk[1] + '</a>'
+        : '<i class="m ' + mk[0] + '" data-hc="' + card + '">' + mk[1] + '</i>') + '</td>';
+    }
+
+    if(held){
+      h += '<td class="num grp" colspan="2"><span class="withheld" data-hc="' +
+           encodeURIComponent(gateCard(r)) + '">withheld</span></td></tr>';
+      h += '<tr class="eviden hidden"><td colspan="' + (L.length + 5) + '"></td></tr>';
+      continue;
+    }
+    h += '<td class="num grp"><span class="acc"><span class="accbar"><i style="width:' + acc +
+         '%"></i></span><span class="mono dim">' + acc + '</span></span></td>' +
+      '<td class="num"><span class="scorecell"><span class="bar"><i style="width:' +
+        (r.position||0) + '%"></i></span><span class="scorenum">' +
+        (r.position != null ? r.position.toFixed(1) : "") + '</span></span></td>' +
+      '</tr>';
+    h += '<tr class="eviden' + (OPEN[r.chain] ? '' : ' hidden') + '"><td colspan="' + (L.length + 5) + '">' +
+         (OPEN[r.chain] ? evidence(r, model) : '') + '</td></tr>';
+  }
+  tb.innerHTML = h;
+
+  var rows = tb.querySelectorAll("tr.row");
+  for(var j=0;j<rows.length;j++){
+    rows[j].addEventListener("click", function(e){
+      if(e.target.closest && e.target.closest("a")) return;
+      var ix = +this.getAttribute("data-i"), rec = by[ix];
+      if(!rec) return;
+      OPEN[rec.chain] = !OPEN[rec.chain];
+      board();
+    });
+  }
+
+  layers(model);
+}
+
+function gateCard(r){
+  var g = r.gates || [];
+  var h = '<h5>' + esc(r.name) + '</h5><div class="hc-code">figure withheld</div>';
+  h += '<p>Nothing is published for this network, because it did not clear every check. A withheld figure is not a low one.</p>';
+  h += '<div class="hc-rows">';
+  for(var i=0;i<g.length;i++){
+    h += '<div class="hc-row"><span>' + esc(g[i].gate) + '</span><span>' +
+         (g[i].passed ? "passed" : "HELD") + '</span></div>';
+  }
+  h += '</div>';
+  for(var j=0;j<g.length;j++)
+    if(!g[j].passed) h += '<p>' + esc(g[j].detail) + '</p>';
+  return h;
+}
+
+function ownsDots(r){
+  var ax = ((r.sovereignty || {}).axes) || {};
+  var keys = ["node", "vm", "language", "sdk"];
+  var names = {node:"Node", vm:"Virtual machine", language:"Contract language", sdk:"Signing kit"};
+  var card = '<h5>' + esc(r.name) + '</h5><div class="hc-code">' +
+             esc(((r.sovereignty||{}).tier) || "unknown") + ' stack</div><div class="hc-rows">';
+  for(var i=0;i<keys.length;i++){
+    var a = ax[keys[i]] || {};
+    card += '<div class="hc-row"><span>' + names[keys[i]] + '</span><span>' +
+            (a.own ? "its own" : "borrowed") + '</span></div>';
+  }
+  card += '</div>';
+  for(var q=0;q<keys.length;q++){
+    var a2 = ax[keys[q]] || {};
+    if(a2.why) card += '<p>' + esc(a2.why) + '</p>';
+  }
+  var h = '<span class="owns" data-hc="' + encodeURIComponent(card) + '">';
+  for(var j=0;j<keys.length;j++)
+    h += '<i class="' + (ax[keys[j]] && ax[keys[j]].own ? "on" : "") + '"></i>';
+  return h + '</span>';
+}
+
+function trust(by){
+  var el = document.getElementById("trust");
+  if(!el) return;
+  var pub = 0, held = 0, cc = 0, agree = 0, mism = 0, receipts = 0;
+  for(var i=0;i<by.length;i++){
+    if(by[i].published === false) held++; else pub++;
+    var c = by[i].crosscheck || {};
+    cc += c.checked || 0; agree += c.agree || 0; mism += c.hash_mismatches || 0;
+    var ev = by[i].evidence || [];
+    for(var j=0;j<ev.length;j++) if(ev[j].blob) receipts++;
+  }
+  el.innerHTML =
+    '<div><b>Published</b><span class="good">' + pub + '</span></div>' +
+    '<div><b>Withheld by a gate</b><span' + (held ? ' class="warn"' : '') + '>' + held + '</span></div>' +
+    '<div><b>Receipts</b><span>' + receipts + '</span></div>' +
+    '<div><b>Cross checked</b><span>' + agree + ' of ' + cc + '</span></div>' +
+    '<div><b>Hash mismatches</b><span class="' + (mism ? 'warn' : 'good') + '">' + mism + '</span></div>';
+}
+
+function tally(by, model){
+  var kept = 0, rej = 0, got = 0, outof = 0, unread = 0;
+  for(var z=0;z<by.length;z++){
+    kept += (by[z].evidence||[]).length;
+    rej += by[z].rejected || 0;
+    if(by[z].running_commit && (by[z].evidence||[]).length){ got += by[z].position||0; outof++; }
+    else unread++;
+  }
+  /* A pass takes about ninety minutes and publishes what it has as it goes.
+     A reader who arrives partway through has to be told the board is still
+     being read rather than left to decide it is broken. */
+  document.getElementById("s-n").textContent =
+    DATA.reading ? ((DATA.read_so_far != null ? DATA.read_so_far : by.length) +
+                    " of " + (DATA.networks_expected || by.length) + " read this pass")
+                 : by.length;
+  document.getElementById("s-kept").textContent = kept;
+  document.getElementById("s-rej").textContent = rej;
+  document.getElementById("s-when").textContent = (DATA.written||"").slice(0,16).replace("T"," ");
+  var fs = document.getElementById("feedstate");
+  if(fs && DATA.reading){
+    fs.textContent = DATA.carried
+      ? "reading, " + DATA.carried + " still on the last pass"
+      : "reading";
+    fs.className = "feed on";
+  }
+  gauge(outof ? (100 - got/outof) : 100);
+
+  var cov = document.getElementById("coverage");
+  if(cov){
+    cov.innerHTML = '<b>' + outof + ' of ' + by.length + ' networks were read all the way through.</b> ' +
+      unread + ' could not be, and show a dash on every layer rather than a cross, because ' +
+      'not assessed and still classical are opposite claims. ' + kept +
+      ' findings were confirmed and ' + rej + ' candidate matches were thrown away.';
+  }
+}
+
+function sdks(){
+  var tb = document.getElementById("sdkrows");
+  if(!tb || !KITS) return;
+  var k = (KITS.kits || []).slice().sort(function(a,b){
+    return (b.ceiling||0) - (a.ceiling||0) || (b.chains||[]).length - (a.chains||[]).length;
+  });
+  var h = "";
+  for(var i=0;i<k.length;i++){
+    var x = k[i], v = x.verdict || "unknown";
+    var cls = v === "green" ? "live" : v === "amber" ? "part" : "none";
+    h += '<tr>' +
+      '<td><b>' + esc(x.name) + '</b>' + (x.repo
+         ? ' <a class="sha" href="https://github.com/' + esc(x.repo) +
+           '" target="_blank" rel="noopener">' + esc(x.repo) + '</a>' : '') + '</td>' +
+      '<td><span class="dot ' + cls + '"></span><span class="tag ' + cls + '">' + esc(v) + '</span></td>' +
+      '<td>' + (x.pq ? '<span class="mono">' + esc((x.schemes||[]).slice(0,3).join(" ")) + '</span>'
+                     : '<span class="dim">classical only</span>') + '</td>' +
+      '<td class="dim">' + (x.native ? "published by the network" : "third party") + '</td>' +
+      '<td class="dim mono">' + esc((x.chains||[]).join(" ")) + '</td>' +
+      '<td class="num mono">' + Math.round((x.ceiling != null ? x.ceiling : 1) * 100) + '%</td>' +
+      '</tr>';
+  }
+  tb.innerHTML = h;
+}
+
+function bridges(){
+  var tb = document.getElementById("bridgerows");
+  if(!tb || !DATA) return;
+  var seen = {}, rows = [];
+  var by = DATA.by || [];
+  for(var i=0;i<by.length;i++){
+    var bs = by[i].bridges || [];
+    for(var j=0;j<bs.length;j++){
+      var b = bs[j];
+      if(!seen[b.id]){ seen[b.id] = Object.assign({}, b, {nets: []}); rows.push(seen[b.id]); }
+      if(seen[b.id].nets.indexOf(by[i].sym) < 0) seen[b.id].nets.push(by[i].sym);
+    }
+  }
+  var order = {strong:0, mixed:1, unknown:2, weak:3};
+  rows.sort(function(a,b){ return (order[a.strength]||9) - (order[b.strength]||9); });
+  var h = "";
+  for(var k=0;k<rows.length;k++){
+    var r = rows[k];
+    var cls = r.strength === "strong" ? "live" : r.strength === "mixed" ? "part" : "none";
+    h += '<tr data-hc="' + encodeURIComponent(
+         '<h5>' + esc(r.name) + '</h5><div class="hc-code">' + esc(r.kind || "") +
+         '</div><p>' + esc(r.why || "") + '</p><div class="hc-rows">' +
+         '<div class="hc-row"><span>Secured by</span><span>' + esc(r.secured_by||"") + '</span></div>' +
+         '<div class="hc-row"><span>Scheme</span><span>' + esc(r.scheme||"") + '</span></div></div>') + '">' +
+      '<td><b>' + esc(r.name) + '</b></td>' +
+      '<td><span class="dot ' + cls + '"></span><span class="tag ' + cls + '">' + esc(r.strength) + '</span></td>' +
+      '<td class="dim">' + esc(r.secured_by || "") + '</td>' +
+      '<td class="mono">' + esc(r.scheme || "") + '</td>' +
+      '<td class="dim mono">' + esc(r.nets.slice(0,8).join(" ")) +
+        (r.nets.length > 8 ? " +" + (r.nets.length - 8) : "") + '</td>' +
+      '<td><a class="sha" href="' + esc(r.url) + '" target="_blank" rel="noopener">' +
+        esc(r.repo) + '</a></td>' +
+      '</tr>';
+  }
+  tb.innerHTML = h;
+}
+
+function paint(){ clocks(); board(); sdks(); bridges(); }
+
+function load(){
+  /* addressed from the root rather than from here, because this page is
+     served out of a folder and the index it reads is written beside the site
+     by the oracle, not by the build */
+  fetch("/quantum.json", {cache:"no-store"})
+    .then(function(x){ if(!x.ok) throw 0; return x.json(); })
+    .then(function(j){ DATA = j; paint(); })
+    .catch(function(){ /* the file is not there yet, the page stays as it is */ });
+  fetch("/quantum_sdks.json", {cache:"no-store"})
+    .then(function(x){ if(!x.ok) throw 0; return x.json(); })
+    .then(function(j){ KITS = j; sdks(); })
+    .catch(function(){});
+}
+
+/* The oracle says when it has moved, rather than being asked every minute.
+   The same socket any other index plugs into is the one this page reads, so
+   the board here and a board somewhere else are looking at one broadcast and
+   cannot drift apart. The poll stays as the floor under it, because a reader
+   behind something that blocks a socket still has to see the right numbers. */
+var SOCK = null, SOCKWAIT = 1000;
+
+function mark(live){
+  var el = document.getElementById("feedstate");
+  if(!el) return;
+  el.textContent = live ? "live" : "polling";
+  el.className = live ? "feed on" : "feed";
+}
+
+function listen(){
+  if(!("WebSocket" in window)) return;
+  var at = (location.protocol === "https:" ? "wss://" : "ws://") +
+           location.host + "/quantum-stream?summary";
+  var w;
+  try { w = new WebSocket(at); } catch(e){ return; }
+  SOCK = w;
+  w.onopen = function(){ SOCKWAIT = 1000; mark(true); };
+  w.onmessage = function(ev){
+    var m; try { m = JSON.parse(ev.data); } catch(e){ return; }
+    /* an update means the file on disk changed, so the full index is read
+       again rather than trusted from the short message */
+    if(m.type === "update" || m.type === "index") load();
+  };
+  w.onclose = function(){
+    SOCK = null; mark(false);
+    SOCKWAIT = Math.min(SOCKWAIT * 2, 60000);
+    setTimeout(function(){ if(!document.hidden) listen(); }, SOCKWAIT);
+  };
+  w.onerror = function(){ try { w.close(); } catch(e){} };
+}
+
+/* the poll runs only while this view is the one on screen, which is how the
+   rest of the index guards its own lanes */
+function start(){
+  if(!POLL){ load(); POLL = setInterval(load, 60000); }
+  if(!SOCK) listen();
+}
+function stop(){
+  if(POLL){ clearInterval(POLL); POLL = null; }
+  if(SOCK){ try { SOCK.close(); } catch(e){} SOCK = null; }
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden) stop(); else start();
+});
+
+var tabs = document.getElementById("tabs");
+tabs.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest(".tab") : null;
+  if(!b) return;
+  var all = tabs.querySelectorAll(".tab");
+  for(var i=0;i<all.length;i++) all[i].classList.toggle("on", all[i] === b);
+  var want = b.getAttribute("data-tab");
+  ["board","method","sdk","bridges","contrib","deadlines","limits"].forEach(function(t){
+    var s = document.getElementById("tab-" + t);
+    if(s) s.classList.toggle("hidden", t !== want);
+  });
+});
+
+clocks();
+setInterval(clocks, 60000);
+start();
+})();
+</script>
+</body>
+</html>

@@ -68,6 +68,36 @@ DISABLED = re.compile(
     r"|\bif\s+false\b|@Deprecated\b|#\[deprecated", re.I)
 
 
+# A file that carries data rather than instructions. These extensions are read
+# at all because manifests use them, and a manifest is the one thing in the set
+# that states a real claim about a build. Everything else in these formats is a
+# record, a configuration, a translation table, a set of test vectors or a dump
+# of chain state, and a scheme name inside one of those is not an
+# implementation of it.
+#
+# Bittensor keeps a 1.4 megabyte snapshot.json of account balances at the root
+# of its repository. Base58 spells a great many three letter runs by accident,
+# and uov, the multivariate signature scheme, is one of them. The reader found
+# it, confirmed it as an identifier standing beside cryptographic work, and
+# published it as a signature scheme in the build that network runs, on the
+# chain then sitting at the top of the board.
+DATA_FORMAT = re.compile(r"\.(json|yaml|yml|xml|toml|lock|sum|csv|tsv|txt)$", re.I)
+
+# The manifests, which declare what a build is made against and are the reason
+# those extensions are read at all.
+MANIFEST_FILE = re.compile(
+    r"(^|/)(go\.(mod|sum)|cargo\.(toml|lock)|package(-lock)?\.json|"
+    r"pyproject\.toml|requirements[^/]*\.txt|poetry\.lock|gemfile\.lock|"
+    r"pom\.xml|yarn\.lock|pnpm-lock\.yaml|composer\.(json|lock)|"
+    r"packages\.config|flake\.lock|cabal\.project(\.freeze)?)$", re.I)
+
+
+def data_only(path):
+    """Whether this file is a record rather than code, and not a manifest."""
+    p = path or ""
+    return bool(DATA_FORMAT.search(p)) and not bool(MANIFEST_FILE.search(p))
+
+
 def ours(path):
     """Whether this file is the project's own code at all."""
     return not bool(NOT_OURS.search(path or ""))
