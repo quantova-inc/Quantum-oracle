@@ -20,7 +20,7 @@ call a chain protected because somebody wrote the word Kyber in a comment.
 # This file is part of the GLERX quantum readiness oracle, built and
 # operated by GLERX at glerx.com. It is not affiliated with any other
 # index, tracker or oracle.
-import json, re, subprocess, sys, time
+import io, json, os, re, subprocess, sys, time
 import quantum_confirm as CONF
 import quantum_layers as QL
 
@@ -263,8 +263,79 @@ def test_exposure():
     check("ethereum reads as recoverable despite a hashed address",
           v_eth["state"], "recoverable")
     check("and carries no window", v_eth["window"], "none for anyone who has spent")
-    v_pq = E.verdict({}, pq_accounts=True)
+    v_pq = E.verdict({}, pq_accounts=True, acct_rung=6)
     check("a post quantum account has nothing to expose", v_pq["stage"], 6)
+    # Ten published networks read as protected here off account work sitting at
+    # research or prototype, while the same layer listed the elliptic curve
+    # primitives signing every transaction in the build they run. A finding is
+    # not a default and the rung is what tells them apart.
+    v_proto = E.verdict({"hashed": True}, pq_accounts=True, acct_rung=3)
+    check("a prototype on the account layer does not clear the key away",
+          v_proto["state"], "hashed until spend")
+    check("and the reading says the work is not the holder's signing path",
+          "not yet the signing path" in v_proto["why"], True)
+    v_opt = E.verdict({"hashed": True}, pq_accounts=True, acct_rung=5)
+    check("an opt in scheme leaves the classical key in place",
+          v_opt["state"], "hashed until spend")
+    check("and says a post quantum key can be chosen",
+          "can be chosen" in v_opt["why"], True)
+    v_rec = E.verdict({"recoverable": True}, pq_accounts=True, acct_rung=4)
+    check("merged account work that nothing reaches still exposes the key",
+          v_rec["state"], "recoverable")
+    check("every exposure reading carries the rung it was decided against",
+          v_rec.get("account_rung"), 4)
+
+
+def test_measured_layers():
+    """Three layers are measured, and the board has to read the measurement.
+
+    Hash strength is a length, key exposure is when the key becomes visible and
+    a bridge is as strong as its weakest crossing. None of the three produces a
+    post quantum finding count, and the board was marking all three off that
+    count anyway, so every measured layer fell through to the bottom of the
+    function and read as a layer with no post quantum work. Seventy nine cells
+    said it, including a chain hashing at NIST category 5.
+    """
+    print("")
+    print("measured layers")
+    # The board ships beside the oracle and is not always checked out with it,
+    # so its cases run where it is present and are named as skipped where it
+    # is not, rather than failing a suite that reads only the reader.
+    if os.path.exists("quantum_readiness.html"):
+        page = io.open("quantum_readiness.html", encoding="utf-8").read()
+        check("the board has a reader for a measured layer",
+              "function measuredMark(" in page, True)
+        check("and cellMark hands a measured layer to it",
+              "if(st && st.measured) return measuredMark(st, stage);" in page, True)
+        check("the hash card no longer prints a field nothing sets",
+              "after_grover" in page, False)
+        check("and no longer names Grover for the collision bound",
+              "after Grover" in page, False)
+    else:
+        print("  ..   the board is not checked out here, its cases are skipped")
+
+    import quantum_hash as H
+    # the figures the measurement actually produces, against the standard
+    sha = H.weakest({"sha256": dict(H.HASHES["sha256"], named="sha256")})
+    check("sha256 is read at category 5", sha["category"], 5)
+    check("and its preimage strength is not halved", sha["preimage"], 256)
+    check("and it is a strong reading", sha["strong"], True)
+    st6, why6 = H.stage_for(sha)
+    check("so the hash layer sits at the top rung", st6, 6)
+    rip = H.weakest({"ripemd160": dict(H.HASHES["ripemd160"], named="ripemd160")})
+    check("ripemd160 clears the post quantum floor on preimage",
+          rip["holds"], True)
+    check("but is not strong", rip["strong"], False)
+    st4, why4 = H.stage_for(rip)
+    check("so it sits on the rung that holds", st4, 4)
+    check("and its collision margin is reported beside it", rip["collision"], 80)
+
+    import quantum_layers as L
+    hl = [l for l in L.LAYERS if l["id"] == "hash"][0]
+    check("the published hash description follows the standard it measures by",
+          "does not halve it for Grover" in hl["what"], True)
+    check("and no longer states the halving it rejects",
+          "Grover halves" in hl["what"], False)
 
 
 def test_gates():
@@ -656,6 +727,7 @@ def main():
     test_hash()
     test_exposure()
     test_gates()
+    test_measured_layers()
     test_stream()
     if online:
         try:

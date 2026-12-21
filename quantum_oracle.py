@@ -771,10 +771,20 @@ def scan(cid, verbose=True):
     rec["hash_reading"] = hsum
     rec["hash_why"] = hwhy
     if "hash" in stages:
+        # The reading published here is preimage and collision strength, the
+        # two figures the measurement actually produces. It used to publish a
+        # field called after_grover that nothing in quantum_hash ever sets, so
+        # the board printed the word undefined on eighty one networks and
+        # coloured a category 5 hash red for failing a comparison against a
+        # missing number. The name was wrong as well as empty, because NIST IR
+        # 8547 does not halve a hash for Grover and this index follows it.
         stages["hash"] = dict(stages["hash"], stage=hstage,
                               measured=True, why=hwhy,
                               bits=(hsum or {}).get("bits"),
-                              after_grover=(hsum or {}).get("after_grover"),
+                              preimage=(hsum or {}).get("preimage"),
+                              collision=(hsum or {}).get("collision"),
+                              category=(hsum or {}).get("category"),
+                              holds=(hsum or {}).get("holds"),
                               named=(hsum or {}).get("named"))
 
     # Key exposure is decided by when the key becomes visible, not by whether
@@ -782,13 +792,18 @@ def scan(cid, verbose=True):
     acct_pq = bool([e for e in rec["evidence"]
                     if e.get("schemes") and not e.get("construction")
                     and "accounts" in (e.get("serves") or [e.get("layer")])])
-    xv = EXP.verdict(dict((k, True) for k in EXPOSURE_SEEN), pq_accounts=acct_pq)
+    # The rung the account layer actually reached, because a finding there is
+    # not the same thing as a holder with no classical key.
+    acct_rung = (stages.get("accounts") or {}).get("stage") or 0
+    xv = EXP.verdict(dict((k, True) for k in EXPOSURE_SEEN),
+                     pq_accounts=acct_pq, acct_rung=acct_rung)
     xv["cited"] = [dict(EXPOSURE_SEEN[k], signal=k) for k in EXPOSURE_SEEN]
     rec["exposure"] = xv
     if "exposure" in stages:
         stages["exposure"] = dict(stages["exposure"], stage=xv["stage"],
                                   measured=True, state=xv["state"],
-                                  window=xv["window"], why=xv["why"])
+                                  window=xv["window"], why=xv["why"],
+                                  account_rung=xv.get("account_rung"))
 
     # the parameter sets actually chosen, and whether any of it is hybrid
     hyb = "_hybrid" in PARAMS_SEEN
@@ -824,6 +839,7 @@ def scan(cid, verbose=True):
         if "bridges" in stages:
             stages["bridges"] = dict(stages["bridges"], stage=bstage,
                                      measured=True,
+                                     strength=worst["strength"],
                                      crossings=len(cross),
                                      weakest=worst["name"],
                                      why=worst["why"],
@@ -1072,7 +1088,9 @@ def summary_of(doc):
             "weakest_parameter_category": pm.get("lowest_category"),
             "weakest_hash": hr.get("named"),
             "weakest_hash_bits": hr.get("bits"),
-            "weakest_hash_after_grover": hr.get("collision"),
+            "weakest_hash_preimage_bits": hr.get("preimage"),
+            "weakest_hash_collision_bits": hr.get("collision"),
+            "weakest_hash_nist_category": hr.get("category"),
             "key_exposure": ex.get("state"), "key_exposure_window": ex.get("window"),
             "signing_kit_ceiling": r.get("sdk_ceiling"),
             "signing_kit_note": r.get("sdk_note"),

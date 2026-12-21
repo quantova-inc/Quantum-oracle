@@ -157,9 +157,16 @@ LAYERS = [
         "name": "Hash strength",
         "code": "HASH",
         "weight": 4,
-        "what": "The length of the hashes the chain depends on. Grover halves "
-                "the effective strength, so a 256 bit hash holds and a 128 bit "
-                "one does not.",
+        # This read Grover as a straight halving, which is the folk model and
+        # the opposite of what quantum_hash.py measures. NIST IR 8547 gives
+        # SHA-256 a preimage strength of 256 bits at category 5 and does not
+        # halve it, and the floor it sets is category 1. The description
+        # published beside the figure contradicted the figure.
+        "what": "The length of the hashes the chain depends on. NIST IR 8547 "
+                "sets the preimage strength and does not halve it for Grover, "
+                "so category 1 clears the post quantum floor and category 5 "
+                "sits at the same bar as AES-256. Collision strength is "
+                "roughly half the output and answers a different question.",
         "paths": ["sha256", "keccak", "blake", "poseidon", "hash"],
     },
 ]
