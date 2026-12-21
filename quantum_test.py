@@ -286,6 +286,57 @@ def test_exposure():
           v_rec.get("account_rung"), 4)
 
 
+def test_first_block():
+    """Every network is asked where its own record starts, or says why not.
+
+    Only two shapes were ever asked, so sixty of the eighty eight carried the
+    sentence that they were not asked yet, Bitcoin among them, whose first
+    block is the best known datum in the field. A blank with no reason is the
+    one answer this index is not allowed to give.
+    """
+    print("")
+    print("the first block")
+    import quantum_firstblock as FB
+    import quantum_chains as CH
+    paths = FB.shapes()
+    short = sorted(set(CH.CHAINS) - set(paths))
+    check("every network has a path to an answer", len(short), 0,
+          ",".join(short[:6]))
+    for cid in sorted(FB.WHERE):
+        kind = FB.WHERE[cid][0]
+        check("  %s is asked in a shape that has a reader" % cid,
+              kind in FB.READERS, True)
+    # TAI64 counts from its own zero on atomic time, so a Fuel block read as a
+    # plain unix stamp lands in the year one hundred and forty six thousand.
+    check("the TAI64 zero is two to the sixty second",
+          FB.TAI64_ZERO, 1 << 62)
+    check("and a Fuel label resolves inside this century",
+          1700000000 < (4611686020152423874 - FB.TAI64_ZERO - FB.TAI64_LEAP)
+          < 1900000000, True)
+    # A refusal has to say what was asked and what came back, never a blank.
+    blank = [c for c, w in FB.NO_FIRST_BLOCK.items() if not w or len(w) < 25]
+    check("every refusal states a reason", len(blank), 0, ",".join(blank[:5]))
+
+
+def test_first_block_live():
+    """Three first blocks that cannot change, asked of the networks themselves."""
+    print("")
+    print("the first block, asked")
+    import quantum_firstblock as FB
+    btc = FB.one("bitcoin")
+    check("bitcoin block one is the ninth of January 2009",
+          btc.get("date"), "2009-01-09", btc.get("why") or "")
+    check("and it is six days after the day the board carries", btc.get("block"), 1)
+    near = FB.one("near")
+    check("near states its own genesis height", near.get("block"), 9820210)
+    check("and its record starts three months after its opening day",
+          near.get("date"), "2020-07-21")
+    xrp = FB.one("xrpl")
+    check("the xrp ledger record begins at ledger 32570", xrp.get("block"), 32570)
+    check("and the ledgers before it are gone",
+          "lost in 2012" in (xrp.get("why") or ""), True)
+
+
 def test_measured_layers():
     """Three layers are measured, and the board has to read the measurement.
 
@@ -727,6 +778,7 @@ def main():
     test_hash()
     test_exposure()
     test_gates()
+    test_first_block()
     test_measured_layers()
     test_stream()
     if online:
@@ -734,6 +786,7 @@ def main():
             test_live()
             test_version_reading()
             test_head()
+            test_first_block_live()
             test_endpoints()
             test_resolution()
             test_probe()
