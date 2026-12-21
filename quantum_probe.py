@@ -21,6 +21,7 @@ apart and reach their own view.
 # index, tracker or oracle.
 import concurrent.futures as fut
 import json, re, urllib.request
+import quantum_repo as R
 
 UA = {"User-Agent": "GLERX-quantum-oracle/1.0 (reference index, glerx.com)"}
 T = 20
@@ -162,19 +163,77 @@ def ask_all(cid, pick):
 # that has never existed, while the honest endpoint beside it answered v1.17.11.
 # An index that carried the first would be publishing a fiction, so a version is
 # believed only where the repository it claims to come from has released it.
+# Products that answer in front of a node rather than being one. A proxy
+# states its own version, and that version matched against the chain's
+# repository pins this index to a release nobody runs. Gnosis answers
+# Tenderly/1.0 and the Gnosis project happens to have tagged 1.0rc10, so the
+# board came within one pass of publishing a build read out of a product that
+# has never produced a block.
+PROXY = re.compile(r"\b(tenderly|drpc|erpc|quicknode|alchemy|infura|ankr|"
+                   r"nodereal|chainstack|getblock|blockdaemon|llamanodes|"
+                   r"blastapi|proxyd|grove|pokt)\b", re.I)
+
+# What an operator writes where a release number belongs when there is no
+# release. The Optimism endpoint answers op-reth/v0.0.0-dev-unknown, and a
+# version of zeros matched against a repository finds whatever that project
+# first tagged, which is the oldest code it has rather than the newest.
+NOT_A_RELEASE = re.compile(r"\b(dev|unknown|local|dirty|snapshot|untagged|"
+                           r"nightly)\b", re.I)
+
+
+def _version_token(raw, ver):
+    """The piece of the answer the version was read out of."""
+    s = str(raw or "")
+    for tok in re.split(r"[/\s,]+", s):
+        if ver and ver in tok:
+            return tok
+    return s
+
+
+def states_a_release(raw, ver):
+    """Whether what the node answered is a release number at all.
+
+    A version is only half a proof when it is a version. These three shapes
+    are not, and each of them resolves against a repository perfectly well,
+    which is what makes them worth refusing by name.
+    """
+    if not ver:
+        return False
+    core = R.version_core(ver)
+    if not core or not any(core):
+        return False
+    if PROXY.search(str(raw or "")):
+        return False
+    tok = _version_token(raw, ver)
+    # The Go toolchain is stated at the end of nearly every client string and
+    # is the version of the compiler rather than of the node. It is read only
+    # where the node named no version of its own, and there it is read as one.
+    if re.match(r"go\d", tok, re.I):
+        return False
+    return not bool(NOT_A_RELEASE.search(tok))
+
+
 def released(tags, ver):
-    """Whether a version the operator claimed is one the project ever tagged."""
+    """Whether a version the operator claimed is one the project ever tagged.
+
+    The comparison was made on the text of the tag, so a project that puts a
+    word in front of its releases matched nothing a node ever said. Sui tags
+    mainnet-v1.86.1 and its node reports 1.86.1, Injective tags
+    v1.21.1-1796733962 and its node reports 1.21.1, Tron tags
+    release_v4.8.2 and Octez tags octez-v26.0. Every one of those readings
+    was thrown away as a version the project had never released, and the
+    resolver downstream, which reads the numbers wherever they sit in the
+    name, would have carried each of them to the right commit. The two
+    disagreed and the stricter one ran first, so the right answer was
+    discarded before anything could use it. Both now ask one function.
+    """
     if not ver or not tags:
         return None
-    v = ver.lstrip("vV")
-    if v in tags:
-        return True
-    # a node often reports three parts where the project tagged four, or the
-    # reverse, so the leading three are compared as well
-    core = ".".join(v.split(".")[:3])
+    core = R.version_core(ver)
+    if not core:
+        return False
     for t in tags:
-        tc = ".".join(t.lstrip("vV").split(".")[:3])
-        if tc == core:
+        if R.same_release(core, R.version_core(t)):
             return True
     return False
 
@@ -191,6 +250,17 @@ def winnow(reading, tags):
     kept, thrown, partial = [], [], []
     for r in reading.get("readings", []):
         if not r.get("ok") or not r.get("version"):
+            kept.append(r)
+            continue
+        # An answer that is not a release number is thrown before it is
+        # checked against the releases, because a proxy's own version and a
+        # build marked dev both resolve against a repository and neither of
+        # them says anything about the node that answered.
+        if not states_a_release(r.get("raw"), r["version"]):
+            r["claimed_version"] = r["version"]
+            r["version"] = None
+            r["discarded"] = "the answer does not state a release"
+            partial.append(r)
             kept.append(r)
             continue
         ok = released(tags, r["version"])

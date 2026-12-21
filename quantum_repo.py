@@ -95,6 +95,60 @@ def refs(repo):
     return CACHE.put("refs", repo, got)
 
 
+def version_core(name):
+    """The release numbers out of a tag or a version, wherever they sit.
+
+    A project that prefixes its tags, mainnet-v1.86.1 and GreatVoyage-v4.8.2
+    among them, names the same release as a node reporting 1.86.1 or 4.8.2.
+    Read from the front of the name only, every one of those matched nothing.
+    """
+    m = re.search(r"v?(\d+(?:\.\d+){0,3})", str(name or ""), re.I)
+    if not m:
+        return ()
+    got = []
+    for seg in m.group(1).split(".")[:3]:
+        mm = re.match(r"(\d+)", seg)
+        if not mm:
+            break
+        got.append(int(mm.group(1)))
+    return tuple(got)
+
+
+def same_release(a, b):
+    """Whether two release numbers name the same release.
+
+    A node reporting 26.0.0 and a project tagging v26.0 are the same release,
+    because the build number a node states is not a number the project writes
+    into its tag.
+    """
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if len(a) == 3 and a[2] == 0 and b == a[:2]:
+        return True
+    if len(b) == 3 and b[2] == 0 and a == b[:2]:
+        return True
+    return False
+
+
+def ground_of(how):
+    """Which half of the proof a resolution stood on.
+
+    A commit the node named is the whole of the first half in one reply. A
+    version the node named, carried to the tag the project published under
+    that name, is the same proof one step weaker, because an operator can
+    build a changed tree and report the release number unchanged. Anything
+    else is a release this index chose, not one the network confirmed.
+    """
+    h = str(how or "")
+    if h.startswith("the commit the node reported"):
+        return "commit"
+    if h.startswith("tag "):
+        return "version"
+    return None
+
+
 def resolve(repo, version=None, commit=None):
     """A commit, out of whatever the network was able to say about itself.
 
@@ -138,31 +192,12 @@ def resolve(repo, version=None, commit=None):
     # A node reports 5.1.2 and the project tags v5.1.2-stable, so the parts
     # are compared as numbers with whatever word trails them removed. Comparing
     # the text instead left every tagged release unmatched.
-    def parts(x):
-        # The numbers wherever they sit in the name. This read them only from
-        # the front, so a project prefixing its tags, octez-v26.0 among them,
-        # matched nothing at all and a node reporting 26.0.0 was told its own
-        # project had never released it.
-        m = re.search(r"v?(\d+(?:\.\d+){0,3})", str(x), re.I)
-        if not m:
-            return ()
-        got = []
-        for seg in m.group(1).split(".")[:3]:
-            mm = re.match(r"(\d+)", seg)
-            if not mm:
-                break
-            got.append(int(mm.group(1)))
-        return tuple(got)
-
-    core = parts(v)
+    core = version_core(v)
     cands = [(n, sh) for n, sh in r.items()
-             if core and parts(n) == core]
-    if not cands and len(core) == 3 and core[2] == 0:
-        # A node reporting 26.0.0 and a project tagging v26.0 are the same
-        # release. Comparing all three parts left every Octez release
-        # unmatched, because the build number a node states is not a number
-        # the project writes into its tag.
-        cands = [(n, sh) for n, sh in r.items() if parts(n) == core[:2]]
+             if core and version_core(n) == core]
+    if not cands:
+        cands = [(n, sh) for n, sh in r.items()
+                 if core and same_release(core, version_core(n))]
     if cands:
         # a stable tag is preferred over a beta or a candidate carrying the
         # same numbers, because a network running the numbers is running the

@@ -493,6 +493,7 @@ def scan(cid, verbose=True):
         "running_commit": None, "commit_url": None, "resolved_by": None,
         "version": None, "operators": None, "agree": None, "split": False,
         "spread": None, "discarded": None, "build_pinned": False,
+        "pinned_by": None,
         "evidence": [], "rejected": 0, "primitives": [], "layers": {},
         "crypto_repos": [], "source_private": False, "stale": False,
         "sdk_ceiling": 1.0, "sdk_note": None, "sdk_unknown": False,
@@ -604,6 +605,16 @@ def scan(cid, verbose=True):
     if repo:
         try:
             resolved, how = R.resolve(repo, version=rec["version"], commit=sha)
+            # On what ground the build is pinned, rather than whether a commit
+            # happened to be named. A version the network stated, carried to
+            # the tag the project published under that name, is the same two
+            # halves as a commit one step weaker, because an operator can
+            # build a changed tree and report the release number unchanged.
+            # Seventeen networks were read at the exact release their own
+            # nodes reported and then held at prototype on the strength of a
+            # field that was never about the proof.
+            rec["pinned_by"] = R.ground_of(how) if resolved else None
+            rec["build_pinned"] = bool(rec["pinned_by"])
             if not resolved:
                 # The network answers but will not say which build it runs, so
                 # the newest release is read instead and the chain is marked as
@@ -655,6 +666,7 @@ def scan(cid, verbose=True):
                     if not alt or alt == resolved:
                         raise
                     rec["unpublished_commit"] = resolved
+                    rec["pinned_by"] = None
                     resolved, how = alt, (
                         "%s, because the commit the network named, %s, is in "
                         "no public repository"
@@ -1077,6 +1089,7 @@ def summary_of(doc):
             "commit_url": r.get("commit_url"),
             "resolved_by": r.get("resolved_by"),
             "build_pinned": bool(r.get("build_pinned")),
+            "pinned_by": r.get("pinned_by"),
             "operators_asked": r.get("operators"), "operators_agreeing": r.get("agree"),
             "operators_split": bool(r.get("split")),
             "repo": r.get("repo"), "repo_url": r.get("repo_url"),

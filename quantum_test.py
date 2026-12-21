@@ -814,6 +814,73 @@ def test_probe():
               QL.ALIAS_TO_PRIMITIVE.get(searched), standard)
 
 
+def test_release_names():
+    """A tag wearing a project's name still names the release it carries."""
+    print("")
+    print("reading a release number out of a tag")
+    import quantum_repo as R
+    import quantum_probe as P
+
+    for name, want in (("mainnet-v1.86.1", (1, 86, 1)),
+                       ("v1.21.1-1796733962", (1, 21, 1)),
+                       ("GreatVoyage-v4.8.2", (4, 8, 2)),
+                       ("release_v4.8.2", (4, 8, 2)),
+                       ("octez-v26.0", (26, 0)),
+                       ("v1.14.11-stable", (1, 14, 11)),
+                       ("no-numbers-here", ())):
+        check("%s reads as %s" % (name, want or "nothing"),
+              R.version_core(name), want)
+
+    check("a node reporting three parts meets a tag carrying two",
+          R.same_release((26, 0, 0), (26, 0)), True)
+    check("and the other way round",
+          R.same_release((26, 0), (26, 0, 0)), True)
+    check("a different release is a different release",
+          R.same_release((26, 1, 0), (26, 0)), False)
+
+    # The gate used to compare the text of the tag, so every project that
+    # puts a word in front of its releases had every reading thrown away as
+    # a version it had never published.
+    tags = ["mainnet-v1.86.0", "mainnet-v1.86.1", "devnet-v1.87.0"]
+    check("a prefixed tag answers the version its node reports",
+          P.released(tags, "1.86.1"), True)
+    check("and a release that is not there is still not there",
+          P.released(tags, "9.9.9"), False)
+    check("a suffixed tag answers as well",
+          P.released(["v1.21.1-1796733962"], "1.21.1"), True)
+    check("an underscore in front of the numbers changes nothing",
+          P.released(["release_v4.8.2"], "4.8.2.4"), True)
+
+    # A version is only half a proof when it is a version at all. Each of
+    # these resolves against a repository perfectly well, which is exactly
+    # what makes it worth refusing by name.
+    check("a proxy answering in front of a node is not the node",
+          P.states_a_release("Tenderly/1.0", "1.0"), False)
+    check("a provider's own product is not a build either",
+          P.states_a_release("erpc/0.6.0/linux-amd64/go1.26.11", "0.6.0"), False)
+    check("a version of zeros is not a release",
+          P.states_a_release("op-reth/v0.0.0-dev-unknown/x86_64-linux",
+                             "0.0.0"), False)
+    check("the compiler version is not the node version",
+          P.states_a_release("nitro/vlocal+unknown-unknown/linux-amd64/"
+                             "go1.27.3", "1.27.3"), False)
+    check("a client naming its release still states one",
+          P.states_a_release("Geth/v1.8.2/linux-amd64/go1.26.10", "1.8.2"), True)
+    check("and a security release is a release",
+          P.states_a_release("0.28.2-security.1", "0.28.2"), True)
+
+    # Which half of the proof a resolution stood on, because a commit the
+    # node named and a release this index picked are not the same claim.
+    check("a commit the node named is ground of its own",
+          R.ground_of("the commit the node reported, found among the "
+                      "published refs"), "commit")
+    check("a tag the version carried to is the weaker ground",
+          R.ground_of("tag mainnet-v1.86.1"), "version")
+    check("a release nobody confirmed is no ground at all",
+          R.ground_of("newest published tag v1.2.3, the network does not "
+                      "say which build it runs"), None)
+
+
 def main():
     t0 = time.time()
     online = "--offline" not in sys.argv
@@ -824,6 +891,7 @@ def main():
     test_exposure()
     test_gates()
     test_data_is_not_code()
+    test_release_names()
     test_first_block()
     test_measured_layers()
     test_stream()
