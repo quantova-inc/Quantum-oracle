@@ -485,6 +485,7 @@ def scan(cid, verbose=True):
         "first_block": None, "first_block_at": None, "first_block_why": None,
         "first_block_days": None,
         "head_why": None, "head_asked": None, "height_at_last_pass": None,
+        "reported_by_node": None, "client": None,
         "node_lang": base.get("node"), "contract_lang": base.get("contract"),
         "settles": base.get("settles"),
         "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -512,6 +513,13 @@ def scan(cid, verbose=True):
         def pick(ans):
             raw = LIVE._pick(None, ans)
             v, c = LIVE._split(raw)
+            # What the node actually said, kept whole. The version is checked
+            # against the tags the project published and thrown out where it
+            # does not match, which is right, and it was taking the answer with
+            # it. Sixty one networks carried no record of what they replied at
+            # all, and most of them had replied with something true.
+            rec["reported_by_node"] = (raw or "")[:200] or None
+            rec["client"] = LIVE.client_of(raw)
             # A commit the network stated outright beats one parsed out of a
             # version string. This read one such field and the Cosmos networks
             # name a different one, so three chains that hand over their exact
@@ -1047,6 +1055,8 @@ def summary_of(doc):
             "advancing_why": r.get("head_why"),
             "height_at_last_pass": r.get("height_at_last_pass"),
             "version": r.get("version"),
+            "reported_by_node": r.get("reported_by_node"),
+            "client": r.get("client"),
             "running_commit": r.get("running_commit"),
             "commit_url": r.get("commit_url"),
             "resolved_by": r.get("resolved_by"),

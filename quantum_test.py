@@ -436,6 +436,56 @@ def test_stream():
     check("a short frame is unmasked text", (f[0], f[1]), (0x81, 2))
 
 
+def test_version_reading():
+    """A number that is not a version is not read as one."""
+    print("")
+    print("what a node said it is running")
+    import quantum_live as LIVE
+
+    # Every one of these was published as a version by this reader. None of
+    # them is a version. The answer was being serialised whole and a version
+    # recovered from it by pattern, so a supply figure, a progress percentage
+    # and the 2.0 in a jsonrpc field all became builds that networks were
+    # reported to be running.
+    for name, ans in (
+            ("a supply figure", {"data": {"blocks": 2592071,
+                                          "circulation": 106170479.5495338}}),
+            ("a progress percentage", {"progressPercent": 61.0615,
+                                       "difficultyChange": -3.02}),
+            ("the jsonrpc field", {"id": 1, "jsonrpc": "2.0",
+                                   "result": {"tcpport": 10333}}),
+            ("a block count", {"networkName": "kaspa-mainnet",
+                               "blockCount": "1110835"})):
+        check("  %s is not a version" % name, LIVE._pick(None, ans), None)
+
+    check("a client string is still read",
+          LIVE._pick(None, {"jsonrpc": "2.0",
+                            "result": "Geth/v1.16.9-stable-95665d57/linux"}),
+          "Geth/v1.16.9-stable-95665d57/linux")
+    check("a build stated in numbered fields is read",
+          LIVE._pick(None, {"versions": ["v2"],
+                            "build": {"major": 4, "minor": 3,
+                                      "build_number": 2}}), "4.3.2")
+    check("a commit marked as a dirty tree is still a commit",
+          LIVE.named_commit({"build": {"major": 5, "minor": 1,
+                                       "commit_hash": "395260b9+"}}),
+          "395260b9")
+    check("a commit stated in a graph answer is read",
+          LIVE.named_commit({"data": {"daemonStatus": {
+              "commitId": "c9e2eac5344da621828c1e96c074b8aa0f1a2b3c"}}}),
+          "c9e2eac5344da621828c1e96c074b8aa0f1a2b3c")
+
+    # The name in front of the version is the software, not the chain.
+    for raw, who in (("reth/v2.8.1-2b20e42/x86_64/base/v1.7.0", "reth"),
+                     ("nitro/v3.14.0-rc.1+5a27b86/linux", "nitro"),
+                     ("bera-reth/v1.4.6-90fbea6/x86_64", "bera-reth"),
+                     ("Geth/v1.16.9-stable/linux", "Geth"),
+                     ("hyperliquid evm Mainnet", None),
+                     ("26.0.0", None)):
+        check("  %s names %s" % (raw[:22], who or "nobody"),
+              LIVE.client_of(raw), who)
+
+
 def test_head():
     """Every network can be asked where its head is, or says why not."""
     print("")
@@ -610,6 +660,7 @@ def main():
     if online:
         try:
             test_live()
+            test_version_reading()
             test_head()
             test_endpoints()
             test_resolution()

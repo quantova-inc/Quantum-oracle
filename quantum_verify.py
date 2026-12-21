@@ -99,6 +99,20 @@ def words(text):
     return out
 
 
+# A manifest declares what a project depends on and holds no cryptography by
+# its nature, so the test for cryptographic work in the file refuses every one
+# of them. A dependency on a post quantum library is exactly the kind of claim
+# this reader exists to confirm, and three chains were withheld over a go.mod
+# and two Cargo.toml files naming the very scheme their repository is called
+# after.
+MANIFEST = re.compile(
+    r"(^|/)(go\.(mod|sum)|cargo\.(toml|lock)|package(-lock)?\.json|"
+    r"pyproject\.toml|requirements[^/]*\.txt|gemfile(\.lock)?|poetry\.lock|"
+    r"pom\.xml|build\.gradle[^/]*|yarn\.lock|pnpm-lock\.yaml|"
+    r"composer\.(json|lock)|mix\.exs|packages\.config)$"
+    r"|\.csproj$|\.cabal$|\.nimble$", re.I)
+
+
 def present(scheme, path, text):
     """Whether this scheme really appears in this file, decided independently."""
     names = SCHEMES.get(scheme, [scheme])
@@ -137,6 +151,8 @@ def present(scheme, path, text):
         if carried(flat):
             if CRYPTO.search(text or ""):
                 return True, "named in a file that does cryptographic work"
+            if MANIFEST.search(path or ""):
+                return True, "named as a dependency in a manifest"
             return False, "named, but nothing cryptographic in the file"
         # A name of five characters or more, found in the file with its
         # punctuation removed. Short names are left to the word bag, because
@@ -144,6 +160,8 @@ def present(scheme, path, text):
         if len(flat) >= 5 and flat in flat_text:
             if CRYPTO.search(text or ""):
                 return True, "named in a file that does cryptographic work"
+            if MANIFEST.search(path or ""):
+                return True, "named as a dependency in a manifest"
             return False, "named, but nothing cryptographic in the file"
     return False, "not present"
 
@@ -183,7 +201,7 @@ def fetch(repo, commit, path, tries=4):
 # hyphenated name and a parameter number, twelve networks stayed withheld on
 # verdicts it no longer held, over findings that were right all along. This
 # number goes up whenever present() or SCHEMES changes.
-RULES = "2"
+RULES = "3"
 
 
 def check(claim):

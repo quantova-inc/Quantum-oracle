@@ -85,7 +85,13 @@ CORE = re.compile(r"\bv?(\d+\.\d+(?:\.\d+){0,2})", re.I)
 # taken ahead of it, and the Cosmos networks on this board all state one.
 NAMED_COMMIT = (("git_hash",), ("application_version", "git_commit"),
                 ("default_node_info", "git_commit"), ("git_commit",),
-                ("release_info", "image_tag"))
+                ("release_info", "image_tag"),
+                ("data", "daemonStatus", "commitId"),
+                ("daemonStatus", "commitId"),
+                # Algorand states its commit inside the same object it states
+                # its build in, and marks a tree with uncommitted changes by
+                # putting a plus on the end of it.
+                ("build", "commit_hash"), ("commit_hash",))
 
 
 def named_commit(ans):
@@ -99,9 +105,35 @@ def named_commit(ans):
                 cur = None
                 break
             cur = cur[k]
-        if isinstance(cur, str) and re.fullmatch(r"[0-9a-f]{7,40}", cur.lower()):
-            return cur.lower()
+        if isinstance(cur, str):
+            # A trailing plus is a note that the tree had uncommitted changes
+            # when the build was made. It is not part of the object id.
+            got = cur.lower().strip().rstrip("+*")
+            if re.fullmatch(r"[0-9a-f]{7,40}", got):
+                return got
     return None
+
+
+# The name in front of the version in a node's answer is the implementation,
+# not the chain. Base answers reth, Arbitrum answers nitro, Linea answers Geth
+# and Mantle answers a reth of its own. That name is a fact about the running
+# network and it was being thrown away whole, because the version beside it did
+# not match a tag the chain had published and the pair went out together. The
+# version is right to discard. The name of the software is not.
+CLIENT = re.compile(
+    r"^\s*([A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*)[/@]", re.I)
+
+
+def client_of(raw):
+    """The implementation that answered, where the answer names one."""
+    m = CLIENT.match(str(raw or ""))
+    if not m:
+        return None
+    name = m.group(1)
+    # a bare version with no name in front of it names nothing
+    if name.lower() in ("v", "version", "jsonrpc"):
+        return None
+    return name
 
 
 def _split(raw):
@@ -202,6 +234,11 @@ def _pick(cid, ans):
     if isinstance(vd, dict) and "major" in vd:
         return "%s.%s.%s" % (vd.get("major", 0), vd.get("minor", 0),
                              vd.get("build", 0))
+    # Algorand spells the same idea with a different third field.
+    bd = ans.get("build")
+    if isinstance(bd, dict) and "major" in bd:
+        return "%s.%s.%s" % (bd.get("major", 0), bd.get("minor", 0),
+                             bd.get("build_number", bd.get("build", 0)))
     # Where each shape keeps what it is running. A path that is not listed
     # here falls through to the whole answer serialised as text, and a version
     # was then recovered from it by pattern alone. That worked often enough to
@@ -238,7 +275,15 @@ def _pick(cid, ans):
                 break
         if ok and isinstance(cur, (str, int, float)):
             return str(cur)
-    return json.dumps(ans)[:300]
+    # Nothing listed above matched, and there the reading stops. This used to
+    # fall through to the whole answer serialised as text and recover a version
+    # from it by pattern, which is how a Dash supply figure of a hundred and
+    # six million became a version, how a Bitcoin progress percentage became
+    # one, and how the 2.0 in a jsonrpc field became the version three separate
+    # networks were reported to be running. Every one of those was a number
+    # with nothing to do with any build. An answer this reader cannot place is
+    # an answer it has not read, and saying so is the only honest result.
+    return None
 
 
 def running(cid):
@@ -251,10 +296,12 @@ def running(cid):
     except Exception as e:
         out["why"] = "the network did not answer, %s" % type(e).__name__
         return out
-    # aptos and a few others answer with the commit in a named field, which is
-    # taken ahead of anything parsed out of a version string
-    if isinstance(ans, dict) and isinstance(ans.get("git_hash"), str):
-        out["commit"] = ans["git_hash"].lower()
+    # A commit a network states outright is taken ahead of anything parsed out
+    # of a version string. This read one spelling of that field and every other
+    # one was reached only because the whole answer was being serialised and
+    # searched, which is the behaviour that also invented versions out of
+    # supply figures. Each spelling is now asked for by name.
+    out["commit"] = named_commit(ans)
     raw = _pick(cid, ans)
     out["raw"] = (raw or "")[:300]
     v, cm = _split(raw)

@@ -1,12 +1,47 @@
+# -*- coding: utf-8 -*-
+"""The exclusions every reader in this index has to share.
+
+Three of the ten fixes already made were applied in one module and not the
+others, and an audit walked straight through the gaps. The hash reader learned
+to skip vendored code and the evidence filter never did, so a chain that
+vendors a library containing Dilithium was published as running Dilithium on
+mainnet. The rules belong in one place that every reader imports.
+
+Nothing here decides what a scheme is. It decides where a claim is allowed to
+come from, which is a separate question and the one that was being answered
+inconsistently.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
 import re
 
+# Code that is present but is not this project's running implementation.
+# A vendored library is somebody else's code sitting in the tree, a test
+# fixture is input to a test, and a fuzzing corpus is noise by design. A
+# chain vendoring a crypto library for one curve gets the whole library
+# including schemes it never calls.
+# Somebody else's code, or data rather than code. Nothing here is this
+# project's own work and nothing here runs on its network.
 NOT_OURS = re.compile(
     r"(^|/)(vendor|third_party|thirdparty|external|node_modules|\.yarn|"
     r"target|dist|out|generated|bindings|"
     r"testdata|test_data|fixtures?|corpus|kat|katfiles|vectors?|"
+    r"record-files|record_files|"
     r"docs?|doc|website|site)(/|$)"
-    r"|\.(md|rst|adoc|html|pdf|po|pot)$", re.I)
+    r"|\.(md|rst|adoc|html|pdf|po|pot)$"
+    # A Java project keeps the input to its tests here, and it is data rather
+    # than code however it is spelled. A record stream in one of these, named
+    # by a timestamp and holding base64, carried the letters of a broken post
+    # quantum scheme inside it and was published as a finding about the chain.
+    r"|(^|/)src/test/resources(/|$)", re.I)
 
+# This project's own code, but exercising rather than running. A test that
+# calls a scheme proves the implementation exists and is reachable, which is
+# real evidence and weaker than the implementation itself. Discarding these
+# outright threw away a hundred and twenty two files holding confirmed
+# findings, including the only place one chain's post quantum access keys
+# appear anywhere in its tree. They are carried at reduced weight instead.
 EXERCISING = re.compile(
     r"(^|/)(tests?|spec|specs|benches?|bench|examples?|example|demo|"
     r"samples?|mocks?|fuzz|fuzzing)(/|$)"
@@ -44,14 +79,23 @@ def exercising(path):
 
 
 def weight_for(path, base):
-    """What a finding in this file is worth."""
+    """What a finding in this file is worth.
+
+    A test naming a scheme is evidence the scheme is implemented and reachable.
+    It is not evidence the scheme runs on the network, so it is carried at a
+    little over half.
+    """
     if not ours(path):
         return 0.0
     return round(base * 0.55, 3) if exercising(path) else base
 
 
 def negated_near(text, line_no=None, window=1):
-    """Whether the scheme is named in order to refuse or defer it."""
+    """Whether the scheme is named in order to refuse or defer it.
+
+    Only the line itself and its immediate neighbours are read, because a
+    refusal three hundred lines away is about something else.
+    """
     if not text:
         return False
     lines = text.splitlines()
