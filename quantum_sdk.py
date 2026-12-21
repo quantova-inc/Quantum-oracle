@@ -146,6 +146,12 @@ SDKS = {
                          chains=["neo"]),
   "waves-tx":       dict(name="waves-transactions", repo="wavesplatform/waves-transactions",
                          native=True, chains=["waves"]),
+  # waves-transactions names no curve anywhere in its source, because it does
+  # not sign. It calls signBytes in the library below, which is where the
+  # signing a Waves holder actually does is written, so that is the kit that
+  # answers the question this index asks.
+  "waves-crypto":   dict(name="ts-lib-crypto", repo="wavesplatform/ts-lib-crypto",
+                         native=True, chains=["waves"]),
   "mx-sdk-js":      dict(name="mx-sdk-js",     repo="multiversx/mx-sdk-js-core", native=True,
                          chains=["multiversx"]),
   "starknet.js":    dict(name="starknet.js",   repo="starknet-foundation/starknet.js",  native=True,
@@ -206,9 +212,20 @@ def read_kit(sid, repo_reader):
            "schemes": [], "evidence": [], "read": False, "why": None}
     try:
         tag = repo_reader.newest_tag(s["repo"])
+        # A kit that has published no release at all is still readable on the
+        # branch it publishes its work on, which is what this index already
+        # does for a node whose project carries no tags. Refusing to read it
+        # left the kit unknown, the ceiling absent and the whole network
+        # withheld, which punished the chain for how its kit tags rather than
+        # for anything the kit signs with. TonWeb carries five branches and no
+        # tags whatever.
+        if not tag:
+            tag = repo_reader.default_head(s["repo"])
+            if tag:
+                out["unpinned"] = True
         sha = tag[1] if tag else None
         if not sha:
-            out["why"] = "no released tag to read"
+            out["why"] = "the kit publishes neither a release nor a branch"
             return out
         d, head, paths = repo_reader.tree(s["repo"], sha)
         root = repo_reader.checkout(s["repo"], sha, head, tree_size=len(paths))

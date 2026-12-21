@@ -1,6 +1,6 @@
 {
- "written": "2026-12-20T13:41:49Z",
- "took_seconds": 274.3,
+ "written": "2026-12-21T18:46:28Z",
+ "took_seconds": 140.2,
  "kits": [
   {
    "id": "aleo-sdk",
@@ -46,24 +46,24 @@
      "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/package.json"
     },
     {
-     "path": "src/main.ts",
+     "path": "tests/12.PQ.ts",
      "scheme": "falcon",
-     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/src/main.ts"
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/12.PQ.ts"
     },
     {
-     "path": "src/falcon-signer.ts",
+     "path": "tests/cucumber/browser/test.js",
      "scheme": "falcon",
-     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/src/falcon-signer.ts"
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/cucumber/browser/test.js"
     },
     {
-     "path": "src/stateproof.ts",
+     "path": "tests/cucumber/steps/steps.js",
      "scheme": "falcon",
-     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/src/stateproof.ts"
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/cucumber/steps/steps.js"
     },
     {
-     "path": "src/pq-signer.ts",
+     "path": "tests/pq_test_data/lsig_address_kat.json",
      "scheme": "falcon",
-     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/src/pq-signer.ts"
+     "url": "https://github.com/algorand/js-algorand-sdk/blob/520edb94090da95b3139373427090f0666b9a454/tests/pq_test_data/lsig_address_kat.json"
     }
    ],
    "read": true,
@@ -85,15 +85,10 @@
    "pq": true,
    "classical": true,
    "schemes": [
-    "slh-dsa",
-    "slhdsa"
+    "slhdsa",
+    "slh-dsa"
    ],
    "evidence": [
-    {
-     "path": "src/types/types.ts",
-     "scheme": "slh-dsa",
-     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/f5912ee4901470bc1e22c28c8948e205a981e16b/src/types/types.ts"
-    },
     {
      "path": "tests/unit/types-guards.test.ts",
      "scheme": "slhdsa",
@@ -103,6 +98,11 @@
      "path": "tests/unit/transactionFormatSpec.test.ts",
      "scheme": "slhdsa",
      "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/f5912ee4901470bc1e22c28c8948e205a981e16b/tests/unit/transactionFormatSpec.test.ts"
+    },
+    {
+     "path": "src/types/types.ts",
+     "scheme": "slh-dsa",
+     "url": "https://github.com/aptos-labs/aptos-ts-sdk/blob/f5912ee4901470bc1e22c28c8948e205a981e16b/src/types/types.ts"
     }
    ],
    "read": true,
@@ -734,19 +734,19 @@
      "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/Cargo.toml"
     },
     {
-     "path": "src/contract.rs",
+     "path": "tests/client_fee_cap.rs",
      "scheme": "ml_dsa",
-     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/src/contract.rs"
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/client_fee_cap.rs"
     },
     {
-     "path": "src/lib.rs",
-     "scheme": "ml_dsa",
-     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/src/lib.rs"
+     "path": "tests/vectors.json",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/vectors.json"
     },
     {
-     "path": "src/finality.rs",
+     "path": "tests/qcore_js.rs",
      "scheme": "ml_dsa",
-     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/src/finality.rs"
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/qcore_js.rs"
     },
     {
      "path": "tests/conformance.rs",
@@ -754,9 +754,9 @@
      "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/conformance.rs"
     },
     {
-     "path": "tests/vectors.json",
-     "scheme": "ml-dsa",
-     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/tests/vectors.json"
+     "path": "src/lib.rs",
+     "scheme": "ml_dsa",
+     "url": "https://github.com/Quantova/QCore.rs/blob/6c1f92f14ff8a48d3740fd6b3f68926a68002261/src/lib.rs"
     }
    ],
    "read": true,
@@ -765,6 +765,62 @@
    "commit": "6c1f92f14ff8a48d3740fd6b3f68926a68002261",
    "verdict": "amber",
    "ceiling": 0.8
+  },
+  {
+   "id": "qrllib",
+   "name": "qrllib",
+   "repo": "theQRL/qrllib",
+   "native": true,
+   "chains": [
+    "qrl"
+   ],
+   "pq": true,
+   "classical": false,
+   "schemes": [
+    "pqcrypto",
+    "xmss",
+    "kyber",
+    "dilithium",
+    "falcon"
+   ],
+   "evidence": [
+    {
+     "path": "Cargo.toml",
+     "scheme": "pqcrypto",
+     "url": "https://github.com/theQRL/qrllib/blob/77f5b57f0cfc0e32b4fc0c314d255401a6462b34/Cargo.toml"
+    },
+    {
+     "path": "Cargo.lock",
+     "scheme": "pqcrypto",
+     "url": "https://github.com/theQRL/qrllib/blob/77f5b57f0cfc0e32b4fc0c314d255401a6462b34/Cargo.lock"
+    },
+    {
+     "path": "package.json",
+     "scheme": "xmss",
+     "url": "https://github.com/theQRL/qrllib/blob/77f5b57f0cfc0e32b4fc0c314d255401a6462b34/package.json"
+    },
+    {
+     "path": "tests/python/test_xmsspool.py",
+     "scheme": "xmss",
+     "url": "https://github.com/theQRL/qrllib/blob/77f5b57f0cfc0e32b4fc0c314d255401a6462b34/tests/python/test_xmsspool.py"
+    },
+    {
+     "path": "tests/python/test_kyber.py",
+     "scheme": "kyber",
+     "url": "https://github.com/theQRL/qrllib/blob/77f5b57f0cfc0e32b4fc0c314d255401a6462b34/tests/python/test_kyber.py"
+    },
+    {
+     "path": "tests/python/test_dilithium.py",
+     "scheme": "dilithium",
+     "url": "https://github.com/theQRL/qrllib/blob/77f5b57f0cfc0e32b4fc0c314d255401a6462b34/tests/python/test_dilithium.py"
+    }
+   ],
+   "read": true,
+   "why": "signs post quantum",
+   "version": "v1.3.2",
+   "commit": "77f5b57f0cfc0e32b4fc0c314d255401a6462b34",
+   "verdict": "green",
+   "ceiling": 1.0
   },
   {
    "id": "radix-toolkit",
@@ -911,19 +967,14 @@
    "schemes": [
     "slh-dsa",
     "falcon",
-    "ml-kem",
-    "slhdsa"
+    "slhdsa",
+    "ml-kem"
    ],
    "evidence": [
     {
-     "path": "jest.config.ts",
+     "path": "jest.unit.config.ts",
      "scheme": "slh-dsa",
-     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/jest.config.ts"
-    },
-    {
-     "path": "tsup.config.ts",
-     "scheme": "falcon",
-     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/tsup.config.ts"
+     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/jest.unit.config.ts"
     },
     {
      "path": "package.json",
@@ -931,19 +982,24 @@
      "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/package.json"
     },
     {
+     "path": "tsup.config.ts",
+     "scheme": "falcon",
+     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/tsup.config.ts"
+    },
+    {
      "path": "tsconfig.json",
      "scheme": "slh-dsa",
      "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/tsconfig.json"
     },
     {
-     "path": "jest.unit.config.ts",
+     "path": "jest.config.ts",
      "scheme": "slh-dsa",
-     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/jest.unit.config.ts"
+     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/jest.config.ts"
     },
     {
-     "path": "src/thirdParty/noble-post-quantum/falcon.ts",
-     "scheme": "falcon",
-     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/src/thirdParty/noble-post-quantum/falcon.ts"
+     "path": "__mocks__/slhDsa/blake2sTaggedTestData.json",
+     "scheme": "slhdsa",
+     "url": "https://github.com/starknet-foundation/starknet.js/blob/03a27fbb93dd98809e18676541379aabaa140e15/__mocks__/slhDsa/blake2sTaggedTestData.json"
     }
    ],
    "read": true,
@@ -964,19 +1020,19 @@
    "pq": true,
    "classical": true,
    "schemes": [
-    "mldsa",
-    "ml-dsa"
+    "ml-dsa",
+    "mldsa"
    ],
    "evidence": [
-    {
-     "path": "src/xdr/generated/contract-cost-type.ts",
-     "scheme": "mldsa",
-     "url": "https://github.com/stellar/js-stellar-sdk/blob/c5707a80284619de8553501dd5f9b4407fecbb8b/src/xdr/generated/contract-cost-type.ts"
-    },
     {
      "path": "xdr/xdr.json",
      "scheme": "ml-dsa",
      "url": "https://github.com/stellar/js-stellar-sdk/blob/c5707a80284619de8553501dd5f9b4407fecbb8b/xdr/xdr.json"
+    },
+    {
+     "path": "src/xdr/generated/contract-cost-type.ts",
+     "scheme": "mldsa",
+     "url": "https://github.com/stellar/js-stellar-sdk/blob/c5707a80284619de8553501dd5f9b4407fecbb8b/src/xdr/generated/contract-cost-type.ts"
     }
    ],
    "read": true,
@@ -1022,34 +1078,34 @@
    ],
    "evidence": [
     {
-     "path": "scripts/generate-tz5-fixtures.mjs",
-     "scheme": "mldsa",
-     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/scripts/generate-tz5-fixtures.mjs"
-    },
-    {
      "path": "integration-tests/tz5/sandbox.ts",
      "scheme": "mldsa",
      "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/integration-tests/tz5/sandbox.ts"
     },
     {
-     "path": "packages/taquito-signer/src/in-memory-signer.ts",
+     "path": "scripts/generate-tz5-fixtures.mjs",
      "scheme": "mldsa",
-     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-signer/src/in-memory-signer.ts"
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/scripts/generate-tz5-fixtures.mjs"
     },
     {
-     "path": "packages/taquito-signer/src/mldsa-key.ts",
+     "path": "packages/taquito-utils/test/tz5.spec.ts",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-utils/test/tz5.spec.ts"
+    },
+    {
+     "path": "packages/taquito-utils/test/wallet-helpers.spec.ts",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-utils/test/wallet-helpers.spec.ts"
+    },
+    {
+     "path": "packages/taquito-utils/test/verify-signature.spec.ts",
+     "scheme": "ml-dsa",
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-utils/test/verify-signature.spec.ts"
+    },
+    {
+     "path": "packages/taquito-utils/src/constants.ts",
      "scheme": "mldsa",
-     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-signer/src/mldsa-key.ts"
-    },
-    {
-     "path": "packages/taquito-signer/test/ecdsa.spec.ts",
-     "scheme": "ml-dsa",
-     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-signer/test/ecdsa.spec.ts"
-    },
-    {
-     "path": "packages/taquito-signer/test/tz5.spec.ts",
-     "scheme": "ml-dsa",
-     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-signer/test/tz5.spec.ts"
+     "url": "https://github.com/ecadlabs/taquito/blob/e965b3c280d7cba0ab4556b64026719882514956/packages/taquito-utils/src/constants.ts"
     }
    ],
    "read": true,
@@ -1068,13 +1124,16 @@
     "ton"
    ],
    "pq": false,
-   "classical": false,
+   "classical": true,
    "schemes": [],
    "evidence": [],
-   "read": false,
-   "why": "no released tag to read",
-   "verdict": "unknown",
-   "ceiling": 1.0
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "unpinned": true,
+   "version": "master",
+   "commit": "76dfd0701714c0a316aee503c2962840acaf74ef",
+   "verdict": "red",
+   "ceiling": 0.0
   },
   {
    "id": "tronweb",
@@ -1151,6 +1210,25 @@
    "ceiling": 0.0
   },
   {
+   "id": "waves-crypto",
+   "name": "ts-lib-crypto",
+   "repo": "wavesplatform/ts-lib-crypto",
+   "native": true,
+   "chains": [
+    "waves"
+   ],
+   "pq": false,
+   "classical": true,
+   "schemes": [],
+   "evidence": [],
+   "read": true,
+   "why": "signs with classical cryptography only",
+   "version": "v1.5.3",
+   "commit": "a690d0d0af23b8e3f902d6a5ce395453d43b66eb",
+   "verdict": "red",
+   "ceiling": 0.0
+  },
+  {
    "id": "waves-tx",
    "name": "waves-transactions",
    "repo": "wavesplatform/waves-transactions",
@@ -1167,7 +1245,7 @@
    "version": "v5.0.0",
    "commit": "7f16b6ef4bca9abd23f368587aae5badeaa380d0",
    "verdict": "unknown",
-   "ceiling": 1.0
+   "ceiling": null
   },
   {
    "id": "web3.js",

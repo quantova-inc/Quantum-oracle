@@ -41,6 +41,30 @@ def blob_hash(text):
     return h.hexdigest()
 
 
+def blob_hash_of(full, body=None):
+    """Git's object hash for a file as the repository actually stores it.
+
+    Read as bytes, because the hash has to be of what is in the repository and
+    not of what came back from a decoder. A file is opened as text everywhere
+    else in this index so it can be searched, and text mode turns a carriage
+    return into nothing and a byte it cannot decode into a replacement
+    character. Hashing that produces forty characters nobody can reproduce
+    from the public source, which is the one thing a receipt exists to allow.
+
+    QRL keeps the file holding its account state with Windows line endings. Its
+    receipt pointed a reader at a hash the reader could never get, the second
+    reader refused it, and the whole network was withheld on a difference that
+    was this reader's and not the repository's.
+    """
+    try:
+        with open(full, "rb") as fh:
+            return blob_hash(fh.read())
+    except OSError:
+        # unreadable, so the hash is whatever the caller managed to read, and
+        # the empty blob gate downstream already refuses the nothing case
+        return blob_hash(body or "")
+
+
 def real_empty(full, body):
     """Whether a file hashes to git's empty blob because it is empty.
 

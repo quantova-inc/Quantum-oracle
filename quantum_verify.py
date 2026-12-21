@@ -175,7 +175,7 @@ def blob(text):
 
 
 def fetch(repo, commit, path, tries=4):
-    """A file at a commit, retried, because one refusal is not an answer.
+    """A file at a commit as bytes, retried, because one refusal is no answer.
 
     Nothing retried anywhere before this, and a measured two in three hundred
     raw fetches fail outright. With a gate that withholds a whole chain on a
@@ -187,7 +187,12 @@ def fetch(repo, commit, path, tries=4):
         try:
             req = urllib.request.Request(RAW % (repo, commit, path), headers=UA)
             with urllib.request.urlopen(req, timeout=30) as f:
-                return f.read().decode("utf-8", "replace")
+                # bytes, because the hash has to be of the file the host
+                # served and not of what came back from a decoder. Replacing
+                # an undecodable byte and encoding the result again gives a
+                # hash of something that is in no repository, and this reader
+                # would then refuse a receipt that was right.
+                return f.read()
         except Exception as e:
             last = e
             time.sleep(min(8, 0.6 * (2 ** i)))
@@ -200,8 +205,10 @@ def fetch(repo, commit, path, tries=4):
 # ever. When the reader was taught the NTRU family and learned to read a
 # hyphenated name and a parameter number, twelve networks stayed withheld on
 # verdicts it no longer held, over findings that were right all along. This
-# number goes up whenever present() or SCHEMES changes.
-RULES = "3"
+# number goes up whenever present() or SCHEMES changes, and whenever the
+# way a file is fetched or hashed changes, because a verdict held under
+# the old hashing is an answer to a different question.
+RULES = "4"
 
 
 def check(claim):
@@ -217,14 +224,15 @@ def check(claim):
     out["agrees"] = None
     out["verifier"] = None
     try:
-        text = fetch(claim["repo"], claim["commit"], claim["path"])
+        raw = fetch(claim["repo"], claim["commit"], claim["path"])
     except Exception as e:
         out["verifier"] = "the file could not be fetched, %s" % type(e).__name__
         return out
-    got = blob(text)
+    got = blob(raw)
     out["blob_recomputed"] = got
     out["blob_matches"] = (got == claim.get("blob")) if claim.get("blob") else None
-    ok, why = present(claim.get("scheme"), claim.get("path"), text)
+    ok, why = present(claim.get("scheme"), claim.get("path"),
+                      raw.decode("utf-8", "replace"))
     out["verifier"] = why
     out["agrees"] = bool(ok)
     CACHE.put("verify", key, {"agrees": out["agrees"], "verifier": why,

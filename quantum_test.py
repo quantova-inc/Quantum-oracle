@@ -464,6 +464,27 @@ def test_gates():
                            "unreachable": 0, "hash_mismatches": 0}}
     ok4, _ = G.check(good)
     check("a complete reading is published", ok4, True)
+    # A chain that earns the hash layer and nothing else has a reading behind
+    # its position and no finding carrying a construction, and the gate used
+    # to call that a position with nothing behind it. XRPL came off the board
+    # on it, with a hash whose preimage strength clears the post quantum floor.
+    hashonly = dict(good, code_score=2.67,
+                    evidence=[{"blob": "b" * 40, "url": "u",
+                               "commit": "a" * 40, "ground": "code",
+                               "classical": ["secp256k1"]}],
+                    crosscheck={"checked": 0, "agree": 0, "disagree": 0,
+                                "unreachable": 0, "hash_mismatches": 0},
+                    hash_reading={"named": "ripemd160", "preimage": 160,
+                                  "collision": 80, "holds": True})
+    check("a position earned by a measured hash alone is published",
+          G.check(hashonly)[0], True)
+    check("and the same chain with no hash reading at all is still withheld",
+          G.check(dict(hashonly, hash_reading=None))[0], False)
+    check("a hash that does not hold is not something behind a position",
+          G.check(dict(hashonly,
+                       hash_reading=dict(hashonly["hash_reading"],
+                                         holds=False)))[0], False)
+
     # every attack the integrity audit landed, now held
     check("a cross check that never ran is not agreement",
           G.check(dict(good, crosscheck=None))[0], False)
@@ -925,6 +946,89 @@ def test_top_rung():
           C.CHAINS.get("qrl", {}).get("repo"), "theQRL/QRL")
 
 
+def test_receipt_hash():
+    """A receipt has to carry the hash the repository carries, not this
+    reader's idea of the file.
+
+    Every file in this index is opened as text so it can be searched, and text
+    mode drops a carriage return and replaces a byte it cannot decode. The hash
+    was taken from what came back, so a file stored with Windows line endings
+    got forty characters no stranger could reproduce from the public source.
+    QRL keeps its account state file that way, the second reader refused the
+    receipt, and the whole network was withheld on a difference that belonged
+    to this reader rather than to the repository.
+    """
+    print("")
+    print("the hash in a receipt against the hash in the repository")
+    import tempfile, subprocess, os as _os
+    import quantum_receipt as RC
+    import quantum_repo as R
+
+    d = tempfile.mkdtemp(prefix="qr-hash-")
+
+    def gitsha(raw):
+        return subprocess.run(["git", "hash-object", "--stdin"], input=raw,
+                              capture_output=True).stdout.decode().strip()
+
+    cases = (("windows line endings", b"a\r\nb\r\nc\r\n"),
+             ("a byte that is not text", b"key \xff\xfe sig\n"),
+             ("plain unix text", b"a\nb\nc\n"),
+             ("an empty file", b""))
+    for name, raw in cases:
+        f = _os.path.join(d, name.replace(" ", "_") + ".py")
+        with open(f, "wb") as fh:
+            fh.write(raw)
+        body = R.slurp(f) or ""
+        check("%s, the receipt matches the repository" % name,
+              RC.blob_hash_of(f, body), gitsha(raw))
+
+    # and the old way is shown failing on the same file, so the case cannot
+    # quietly pass again by going back to reading text
+    f = _os.path.join(d, "windows_line_endings.py")
+    body = R.slurp(f) or ""
+    check("hashing the decoded text does not match, which is the bug",
+          RC.blob_hash(body) == gitsha(b"a\r\nb\r\nc\r\n"), False)
+
+    # a link is not a file in the tree, so it is not read as one
+    tgt = _os.path.join(d, "real.py")
+    with open(tgt, "w") as fh:
+        fh.write("dilithium\n")
+    link = _os.path.join(d, "link.py")
+    try:
+        _os.symlink(tgt, link)
+    except (OSError, NotImplementedError):
+        link = None
+    if link:
+        seen = [rel for rel, _f in R.walk(d)]
+        check("the walk reads the file a link points at", "real.py" in seen, True)
+        check("and does not read the link as a file of its own",
+              "link.py" in seen, False)
+
+    # the directories a dependency manager installs into are somebody else's
+    import quantum_context as CTX
+    check("a pod a dependency manager installed is not this project's code",
+          CTX.ours("ios/Pods/theQRL/Qrl.pbobjc.h"), False)
+    check("and a lowercase pods directory is still ordinary source",
+          CTX.ours("pkg/pods/manager.go"), True)
+
+    # A commit is immutable but the reader is not, so a repository that did
+    # not move has to be read again when the reading changed. Without this the
+    # corrected hash above would have reached only the repositories that
+    # happened to publish a commit afterwards.
+    import quantum_scan_once as ONCE
+    led = ONCE.record({}, "a/b", "c" * 40, [], 0)
+    check("a repository read by this reader is not read again",
+          ONCE.unchanged(led, "a/b", "c" * 40), True)
+    older = {"a/b": dict(led["a/b"], reader="0")}
+    check("one read by an older reader is read again",
+          ONCE.unchanged(older, "a/b", "c" * 40), False)
+    check("and one that never said which reader read it is read again",
+          ONCE.unchanged({"a/b": {"commit": "c" * 40}}, "a/b", "c" * 40), False)
+
+    import shutil as _sh
+    _sh.rmtree(d, ignore_errors=True)
+
+
 def main():
     t0 = time.time()
     online = "--offline" not in sys.argv
@@ -937,6 +1041,7 @@ def main():
     test_data_is_not_code()
     test_release_names()
     test_top_rung()
+    test_receipt_hash()
     test_first_block()
     test_measured_layers()
     test_stream()

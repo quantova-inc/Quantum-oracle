@@ -270,7 +270,7 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
                 "classical": [l["scheme"] for l in legacy],
                 "repo": repo, "commit": sha, "origin": origin or "node",
                 "serves": sorted(allowed) if allowed else ([lid] if lid else []),
-                "blob": RC.blob_hash(body or ""),
+                "blob": RC.blob_hash_of(full, body),
                 "empty_ok": RC.real_empty(full, body),
                 # whose code this is and whether it runs or only
                 # exercises, decided by the rules every reader
@@ -286,7 +286,7 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
                 "strength": 0.0, "in_running_build": True,
                 "classical": [l["scheme"] for l in legacy],
                 "repo": repo, "commit": sha, "origin": origin or "node",
-                "blob": RC.blob_hash(body or ""),
+                "blob": RC.blob_hash_of(full, body),
                 "empty_ok": RC.real_empty(full, body),
                 # whose code this is and whether it runs or only
                 # exercises, decided by the rules every reader
@@ -322,7 +322,7 @@ def scan_tree(repo, sha, head, tree_size=None, origin=None):
             # against the repository rather than against anything this index
             # invented. Without it a receipt cannot be checked and is worth
             # nothing, which is the whole purpose of carrying one.
-            "blob": RC.blob_hash(body or ""),
+            "blob": RC.blob_hash_of(full, body),
             "empty_ok": RC.real_empty(full, body),
             # whose code this is and whether it runs or only exercises,
             # decided by the rules every reader here shares rather than

@@ -92,6 +92,15 @@ MANIFEST_FILE = re.compile(
     r"packages\.config|flake\.lock|cabal\.project(\.freeze)?)$", re.I)
 
 
+# The same rule again for the two directories a dependency manager installs
+# into whose names only mean that when they are capitalised. CocoaPods writes
+# a copy of every pod an iOS project depends on into Pods, and Carthage does
+# the same next to it. Matched without ignoring case, because a lowercase
+# pods directory is an ordinary source directory in a great deal of
+# orchestration code and throwing that away would be the opposite mistake.
+INSTALLED = re.compile(r"(^|/)(Pods|Carthage)(/|$)")
+
+
 def data_only(path):
     """Whether this file is a record rather than code, and not a manifest."""
     p = path or ""
@@ -100,7 +109,8 @@ def data_only(path):
 
 def ours(path):
     """Whether this file is the project's own code at all."""
-    return not bool(NOT_OURS.search(path or ""))
+    p = path or ""
+    return not bool(NOT_OURS.search(p)) and not bool(INSTALLED.search(p))
 
 
 def exercising(path):

@@ -143,15 +143,28 @@ def g_consistent(rec):
     ev = _ev(rec)
     pq = [e for e in ev if e.get("schemes")]
     built = [e for e in ev if e.get("constructions")]
-    behind = len(pq) + len(built)
+    # The hash layer is measured off the files this pass read rather than
+    # counted off a finding, so a chain earning that layer and nothing else
+    # has a real reading behind its position and an empty construction list.
+    # XRPL is the whole of that case. Its weakest hash is ripemd160, whose
+    # preimage strength clears the post quantum floor and carries the layer to
+    # the fourth rung, and this gate read the empty list and called a position
+    # the measurement had earned a position with nothing behind it. A top ten
+    # network came off the board for it.
+    measured = (rec.get("hash_reading") or {}).get("holds")
+    behind = len(pq) + len(built) + (1 if measured else 0)
     score = rec.get("code_score") or 0
     if score > 0 and not behind:
         return False, ("a position above zero with no finding behind it at all")
     if score == 0 and len(pq) > 6:
         return False, ("%d post quantum findings and a position of zero, which "
                        "means the findings did not reach the score" % len(pq))
-    return True, ("the position follows from %d scheme findings and %d "
-                  "resistant by construction" % (len(pq), len(built)))
+    return True, ("the position follows from %d scheme findings, %d resistant "
+                  "by construction%s"
+                  % (len(pq), len(built),
+                     " and a hash measured at %d bit preimage strength"
+                     % ((rec.get("hash_reading") or {}).get("preimage") or 0)
+                     if measured else ""))
 
 
 @gate("tier was observed or carried honestly",

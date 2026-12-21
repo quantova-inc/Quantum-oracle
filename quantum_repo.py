@@ -455,6 +455,15 @@ def walk(root, exts=SOURCE_EXTS):
             if not f.lower().endswith(exts):
                 continue
             full = os.path.join(base, f)
+            # A symbolic link is not a file in the tree. Git stores the target
+            # path at that address, so a stranger checking the receipt gets the
+            # hash of the link while this reader opened it, followed it, and
+            # hashed whatever it points at. The two can never agree. What the
+            # link points at is walked in its own right, so nothing is lost by
+            # passing the link over, and QRL's wallet alone keeps seven hundred
+            # of them under the directory its iOS dependencies install into.
+            if os.path.islink(full):
+                continue
             try:
                 if os.path.getsize(full) > 2 * 1024 * 1024:
                     continue
