@@ -436,6 +436,49 @@ def test_stream():
     check("a short frame is unmasked text", (f[0], f[1]), (0x81, 2))
 
 
+def test_head():
+    """Every network can be asked where its head is, or says why not."""
+    print("")
+    print("where each head is")
+    import quantum_head as HEAD
+    import quantum_chains as CH
+    import quantum_rpc as RPC
+
+    # the shapes, pinned against answers that were read off the wire
+    check("a hex head is read", HEAD.height_from(
+        {"jsonrpc": "2.0", "result": "0x18c3826"}), 25966630)
+    check("a decimal head in a string is read", HEAD.height_from(
+        {"jsonrpc": "2.0", "result": "232807238"}), 232807238)
+    check("a block inside an array is read", HEAD.height_from(
+        {"blocks": [{"number": 103775719}]}), 103775719)
+    check("a hyphenated key is read", HEAD.height_from(
+        {"last-round": 55901234}), 55901234)
+    check("an Octez level is read", HEAD.height_from(
+        {"chain_id": "NetXdQprcVkpaWU", "level": 16331106}), 16331106)
+    check("a nested pair is read", HEAD.height_from(
+        {"block_height": [[1797820026, 10126701157]]}), 10126701157)
+    check("a height of zero is no height", HEAD.height_from({"height": 0}), None)
+    check("a boolean is not a height", HEAD.height_from({"height": True}), None)
+
+    # Four seconds sees an Ethereum block and never sees a Bitcoin one, so a
+    # chain that did not move in four seconds is not a chain that is halted.
+    # Every slow chain on this board was being recorded as not advancing.
+    a = HEAD.head("bitcoin", gap=0, was=None)
+    check("a slow chain that did not move is not called halted",
+          a.get("advancing"), None, (a.get("moved") or "")[:46])
+    b = HEAD.head("bitcoin", gap=0, was=(a.get("height") or 1) - 1)
+    check("a head above the last pass is advancing", b.get("advancing"), True)
+    c = HEAD.head("bitcoin", gap=0, was=a.get("height"))
+    check("a head that has not moved since the last pass is halted",
+          c.get("advancing"), False)
+
+    named = [c for c in CH.CHAINS
+             if HEAD._address(c) == (None, None) and c not in HEAD.NO_HEAD]
+    check("every network can be asked for its head or says why not",
+          [c for c in named if c not in RPC.NO_ENDPOINT], [],
+          "%d have no address" % len(named))
+
+
 def test_endpoints():
     """Every network on the board can be asked, or says why it cannot."""
     print("")
@@ -567,6 +610,7 @@ def main():
     if online:
         try:
             test_live()
+            test_head()
             test_endpoints()
             test_resolution()
             test_probe()

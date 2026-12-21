@@ -46,6 +46,7 @@ import quantum_verify as VER
 import quantum_network as NET
 import quantum_firstblock as FB
 import quantum_context as CTX
+import quantum_head as HEAD
 
 OUT = os.environ.get("QO_OUT", "quantum.json")
 
@@ -483,6 +484,7 @@ def scan(cid, verbose=True):
         # allowed to stand in for the other.
         "first_block": None, "first_block_at": None, "first_block_why": None,
         "first_block_days": None,
+        "head_why": None, "head_asked": None, "height_at_last_pass": None,
         "node_lang": base.get("node"), "contract_lang": base.get("contract"),
         "settles": base.get("settles"),
         "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -553,6 +555,25 @@ def scan(cid, verbose=True):
         rec["named_build"] = bool(pr.get("version") or pr.get("commit"))
         sha = pr.get("commit")
         rec["build_pinned"] = bool(sha)
+
+    # Where the head is and whether it is moving. Eighty seven of the eighty
+    # eight networks here carried no height at all, because only the one chain
+    # with a probe of its own was ever asked, and every other network was being
+    # read as a live mainnet on the strength of an endpoint replying. An
+    # endpoint replies perfectly well from a node that stopped a week ago.
+    try:
+        was = ((_PREV.get(cid) or {}).get("height")) if _PREV else None
+        hd = HEAD.head(cid, was=was)
+        if hd.get("height") is not None:
+            rec["height"] = hd["height"]
+            rec["advancing"] = hd.get("advancing")
+        rec["head_why"] = hd.get("moved")
+        rec["head_asked"] = hd.get("asked")
+        rec["height_at_last_pass"] = hd.get("height_at_last_pass")
+        if hd.get("chain_id") and not rec.get("chain_id"):
+            rec["chain_id"] = hd["chain_id"]
+    except Exception as e:
+        rec["head_why"] = ("the head could not be read, %s" % str(e)[:60])
 
     # The chain's own record of when it started. Asked of the chain rather
     # than taken from a launch announcement, and held for a month because a
@@ -893,6 +914,9 @@ def sovereignty_pass(rows):
 PUBLISH_EVERY = float(os.environ.get("QO_PUBLISH_EVERY", "60"))
 
 
+_PREV = {}
+
+
 def previous():
     """The index as it was left by the last pass, read once.
 
@@ -924,6 +948,8 @@ def main(argv):
     t0 = time.time()
     last = 0.0
     prev = previous()
+    global _PREV
+    _PREV = prev
     for cid in want:
         try:
             rec = scan(cid)
@@ -979,6 +1005,101 @@ def crosscheck(rec):
     except Exception as e:
         rec["crosscheck"] = {"error": str(e)[:90]}
     return rec
+
+
+def summary_of(doc):
+    """One row per network, small enough for somebody else to serve.
+
+    The index itself is twenty two megabytes because every finding carries its
+    file, its hash and its address, which is what makes a figure checkable. No
+    aggregator is going to fetch that on a schedule, so nobody could carry this
+    board even though all of it is public. This is the same reading with the
+    receipts replaced by the counts and the addresses, every headline figure a
+    reader would quote, and it is a few hundred kilobytes. Anything here can be
+    opened out to the full evidence in the index under the same chain name.
+    """
+    out = []
+    for r in doc.get("by") or []:
+        held = [g.get("gate") for g in (r.get("gates") or [])
+                if not g.get("passed")]
+        lay = {}
+        for lid, st in (r.get("layers") or {}).items():
+            lay[lid] = {"stage": st.get("stage"),
+                        "rung": st.get("ladder_rung"),
+                        "post_quantum_files": st.get("strong_count"),
+                        "classical_files": st.get("weak_count"),
+                        "capped_by_signing_kit": bool(st.get("capped_by_sdk"))}
+        hr = r.get("hash_reading") or {}
+        ex = r.get("exposure") or {}
+        pm = r.get("parameters") or {}
+        cc = r.get("crosscheck") or {}
+        out.append({
+            "chain": r.get("chain"), "name": r.get("name"),
+            "symbol": r.get("sym"), "layer": r.get("layer"),
+            "published": bool(r.get("published")),
+            "withheld_because": held or None,
+            "rank": r.get("rank"), "position": r.get("position"),
+            "stage": r.get("stage"), "stage_name": r.get("stage_name"),
+            "weakest_layer": r.get("weakest_name"),
+            "accuracy": r.get("coverage"), "accuracy_band": r.get("coverage_band"),
+            "tier": r.get("tier"), "chain_id": r.get("chain_id"),
+            "height": r.get("height"), "advancing": r.get("advancing"),
+            "advancing_why": r.get("head_why"),
+            "height_at_last_pass": r.get("height_at_last_pass"),
+            "version": r.get("version"),
+            "running_commit": r.get("running_commit"),
+            "commit_url": r.get("commit_url"),
+            "resolved_by": r.get("resolved_by"),
+            "build_pinned": bool(r.get("build_pinned")),
+            "operators_asked": r.get("operators"), "operators_agreeing": r.get("agree"),
+            "operators_split": bool(r.get("split")),
+            "repo": r.get("repo"), "repo_url": r.get("repo_url"),
+            "repositories_beyond_the_node": len(r.get("crypto_repos") or []),
+            "findings": len(r.get("evidence") or []),
+            "candidates_rejected": r.get("rejected"),
+            "post_quantum_schemes": r.get("primitives") or [],
+            "weakest_parameter_set": pm.get("lowest_named"),
+            "weakest_parameter_category": pm.get("lowest_category"),
+            "weakest_hash": hr.get("named"),
+            "weakest_hash_bits": hr.get("bits"),
+            "weakest_hash_after_grover": hr.get("collision"),
+            "key_exposure": ex.get("state"), "key_exposure_window": ex.get("window"),
+            "signing_kit_ceiling": r.get("sdk_ceiling"),
+            "signing_kit_note": r.get("sdk_note"),
+            "second_reader_checked": cc.get("checked"),
+            "second_reader_agreed": cc.get("agree"),
+            "second_reader_differed": cc.get("disagree"),
+            "opened_to_the_public": r.get("genesis"),
+            "days_since_opening": r.get("age_days"),
+            "record_starts": r.get("first_block_at"),
+            "days_of_record": r.get("first_block_days"),
+            "node_language": r.get("node_lang"),
+            "contract_language": r.get("contract_lang"),
+            "source_private": bool(r.get("source_private")),
+            "carried_from_earlier_pass": bool(r.get("carried")),
+            "read_at": r.get("read_at"),
+            "layers": lay,
+        })
+    return {
+        "what": "GLERX quantum readiness, one row for each network on the "
+                "board. Every figure here is a reading of the code the network "
+                "is running, and the full evidence behind each one, file by "
+                "file with a git hash and an address, is in quantum.json under "
+                "the same chain name.",
+        "by": "GLERX, glerx.com",
+        "index": "https://glerx.com/quantum.json",
+        "board": "https://glerx.com/quantum-readiness/",
+        "stream": "wss://glerx.com/quantum-stream",
+        "written": doc.get("written"),
+        "reading": doc.get("reading"),
+        "read_so_far": doc.get("read_so_far"),
+        "networks_expected": doc.get("networks_expected"),
+        "stages": doc.get("model", {}).get("stages"),
+        "layers": [{"id": l["id"], "name": l["name"], "code": l.get("code"),
+                    "weight": l.get("weight"), "what": l.get("what")}
+                   for l in doc.get("model", {}).get("layers") or []],
+        "networks": out,
+    }
 
 
 def publish(rows, t0, expected, quiet=False, prev=None):
@@ -1056,6 +1177,20 @@ def publish(rows, t0, expected, quiet=False, prev=None):
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(part, OUT)
+    # and the short form beside it, written the same way, because a reader who
+    # cannot fetch twenty two megabytes still has to be able to carry this.
+    try:
+        sm = OUT.replace(".json", "-summary.json")
+        if sm == OUT:
+            sm = OUT + ".summary"
+        spart = sm + ".part"
+        with io.open(spart, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(summary_of(doc), ensure_ascii=False, indent=1))
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(spart, sm)
+    except Exception as e:
+        print("summary could not be written, %s" % str(e)[:90])
     if not quiet:
         print("")
         print("wrote %s, %d networks in %.1fs"
