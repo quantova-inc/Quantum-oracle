@@ -443,6 +443,18 @@ SOURCE_EXTS = (
 )
 
 
+# The part of the list above that is a language rather than a declaration. A
+# manifest states what a build is made against and a container recipe states
+# how to run something built somewhere else, and neither of those is the thing
+# that runs on a network. Held apart so a reader can ask whether a repository
+# holds any code at all, which is a different question from whether it holds
+# files, and one that nothing here could ask before.
+MANIFEST_EXTS = (".mod", ".sum", ".toml", ".json", ".lock", ".nix", ".gradle",
+                 ".xml", ".opam", ".yaml", ".yml", ".sbt", ".kts", ".cmake",
+                 ".bzl", ".cabal")
+CODE_EXTS = tuple(e for e in SOURCE_EXTS if e not in MANIFEST_EXTS)
+
+
 def walk(root, exts=SOURCE_EXTS):
     """Every readable source file in the working copy, with its path."""
     out = []

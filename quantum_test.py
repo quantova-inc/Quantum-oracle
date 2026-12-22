@@ -1025,6 +1025,24 @@ def test_receipt_hash():
     check("and one that never said which reader read it is read again",
           ONCE.unchanged({"a/b": {"commit": "c" * 40}}, "a/b", "c" * 40), False)
 
+    # A repository can hold plenty of files and publish no code at all, which
+    # is the same fact as a notice standing in for the source and was being
+    # published as ten layers nobody had opened.
+    import quantum_accuracy as ACC
+    hl = ["Dockerfile", "LICENSE", "README.md", "README_misc.md",
+          "docker-compose.yml", "pruner/Dockerfile", "pruner/cron/cron.d/prune",
+          "pruner/scripts/prune.sh", "pub_key.asc"]
+    check("a repository holding no code publishes no source",
+          ACC.is_private(hl)[0], True)
+    check("and it says the binary was built somewhere else",
+          "built somewhere else" in (ACC.is_private(hl)[1] or ""), True)
+    check("a notice standing in for the source is still read",
+          ACC.is_private(["SOURCE_CODE_IS_PRIVATE", "LICENSE"])[0], True)
+    check("and an ordinary repository is not called private",
+          ACC.is_private(["cmd/main.go", "go.mod", "README.md"])[0], False)
+    check("a manifest on its own is not code",
+          ACC.is_private(["package.json", "README.md"])[0], True)
+
     import shutil as _sh
     _sh.rmtree(d, ignore_errors=True)
 

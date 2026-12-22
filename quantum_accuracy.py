@@ -1,3 +1,22 @@
+# -*- coding: utf-8 -*-
+"""How much of a chain was actually read, published beside what was found.
+
+A tick on a layer is worth nothing on its own. It matters whether the reader
+opened the node, followed the chain into the repositories its cryptography
+lives in, and could tie all of it to the build the network is running. Two
+chains can both show a green consensus layer where one was read completely and
+the other was read through a single file in a repository nobody could pin.
+
+So coverage is scored separately from result and printed next to it. A low
+figure is not an accusation against the chain. It is this index admitting how
+far it got, which is the difference between a measurement and a guess.
+
+Nothing here can raise a chain's position. It only says how much weight the
+position carries.
+"""
+# This file is part of the GLERX quantum readiness oracle, built and
+# operated by GLERX at glerx.com. It is not affiliated with any other
+# index, tracker or oracle.
 
 # what each part of a complete reading is worth
 WEIGHTS = {
@@ -63,29 +82,63 @@ def band(n):
     return "unread"
 
 
+# A repository that holds a notice instead of a codebase. Injective publishes
+# one file called SOURCE_CODE_IS_PRIVATE where its node should be, and several
+# projects do something similar. This is not a reading failure and it is not a
+# finding about cryptography. It is a chain that nobody outside it can audit,
+# which for an index built on reading code is the most consequential fact
+# there is about that chain, so it gets a state of its own rather than being
+# filed under unread.
 PRIVATE_MARKERS = ("source_code_is_private", "private", "proprietary",
                    "closed_source", "code_is_private")
 
 
 def is_private(paths):
-    """Whether a repository holds a notice where its source should be."""
+    """Whether a repository publishes something other than its source.
+
+    Returns a whole clause rather than a word, because the two ways a project
+    can fail to publish its code read as different sentences and the board
+    prints the sentence.
+    """
+    import quantum_repo as R
     real = [p for p in (paths or [])
             if not p.lower().endswith((".md", ".txt", ".license", ".gitignore"))
             and "license" not in p.lower()]
-    if len(real) > 3:
-        return False, None
     for p in (paths or []):
         stem = p.rsplit("/", 1)[-1].lower().replace("-", "_").replace(".", "_")
         for m in PRIVATE_MARKERS:
             if m in stem:
-                return True, p
+                return True, ("the repository holds %s where its code should be"
+                              % p)
     if not real and paths:
-        return True, (paths[0] if paths else None)
+        return True, ("the repository holds %s where its code should be"
+                      % (paths[0] if paths else "a notice"))
+    # A repository can carry plenty of files and still publish no code at all.
+    # The Hyperliquid node repository holds two container recipes, a compose
+    # file, a cron entry, a prune script, two readmes, a licence and a signing
+    # key, and not one file in any language this index reads. What that network
+    # runs is a binary built somewhere else, which is the same fact as a notice
+    # standing in for the source and was being published as ten layers nobody
+    # had opened.
+    if paths and not any(str(p).lower().endswith(R.CODE_EXTS)
+                         for p in paths):
+        return True, ("the repository holds no file in any language this index "
+                      "reads, so what the network runs was built somewhere "
+                      "else and published as a binary")
+    if len(real) > 3:
+        return False, None
     return False, None
 
 
 def mark(layer_state, pinned, read_ok):
-    """The one character a cell shows, and what it is allowed to claim."""
+    """The one character a cell shows, and what it is allowed to claim.
+
+    Four states and they are not interchangeable. A cross says this layer rests
+    on cryptography a quantum machine breaks. A dash says this reader could not
+    see the layer at all. Printing the first where the second is true is the
+    mistake that makes an index worthless, so a chain that was not read shows
+    dashes and never crosses.
+    """
     if read_ok == "private":
         return ("private", "the source is not public, so no one outside this "
                            "project can verify what it runs")

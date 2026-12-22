@@ -679,10 +679,11 @@ def scan(cid, verbose=True):
                 priv, note = ACC.is_private(paths)
                 if priv:
                     rec["source_private"] = True
-                    rec["note"] = ("the source is not public. The repository "
-                                   "holds %s where its code should be, so no "
-                                   "one outside this project can verify what "
-                                   "its network runs." % (note or "a notice"))
+                    rec["note"] = ("the source is not public. %s, so no one "
+                                   "outside this project can verify what its "
+                                   "network runs."
+                                   % (note or "the repository holds a notice "
+                                              "where its code should be"))
                 ev, rej, extra = read_stack(repo, resolved, head, len(paths))
                 rec["evidence"] = ev
                 rec["rejected"] = rej
@@ -1089,7 +1090,20 @@ def summary_of(doc):
                         "rung": st.get("ladder_rung"),
                         "post_quantum_files": st.get("strong_count"),
                         "classical_files": st.get("weak_count"),
-                        "capped_by_signing_kit": bool(st.get("capped_by_sdk"))}
+                        "capped_by_signing_kit": bool(st.get("capped_by_sdk")),
+                        # Three of the ten layers are measured rather than
+                        # counted, and a reader painting a row off this file
+                        # has to tell a measurement that came back empty from
+                        # one that was never taken. Without these a measured
+                        # layer carried only its counts, both of them zero,
+                        # and every such layer read as a layer nobody opened.
+                        "measured": bool(st.get("measured")),
+                        "why": st.get("why"),
+                        "named": st.get("named"),
+                        "state": st.get("state"),
+                        "weakest": st.get("weakest"),
+                        "strength": st.get("strength")}
+        sv = r.get("sovereignty") or {}
         hr = r.get("hash_reading") or {}
         ex = r.get("exposure") or {}
         pm = r.get("parameters") or {}
@@ -1144,6 +1158,15 @@ def summary_of(doc):
             "source_private": bool(r.get("source_private")),
             "carried_from_earlier_pass": bool(r.get("carried")),
             "read_at": r.get("read_at"),
+            # Whose work the stack is, on each of the four axes. The board
+            # above this file is two boards, one for a network running its own
+            # node and virtual machine and one for a network running somebody
+            # else's, and nothing here said which a row belonged to. Every
+            # network read as derived. The commits a fork shares with its
+            # upstream stay in the index, because that is a receipt.
+            "sovereignty": {"tier": sv.get("tier"), "owns": sv.get("owns"),
+                            "derived_from": sv.get("derived_from"),
+                            "axes": sv.get("axes")},
             "layers": lay,
         })
     return {

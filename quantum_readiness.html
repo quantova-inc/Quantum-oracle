@@ -325,7 +325,7 @@ a.m:hover{filter:brightness(1.1); transform:translateY(-1px)}
 .hcard h5{margin:0 0 2px; font-size:var(--f3); font-weight:600; letter-spacing:var(--lst)}
 .hcard .hc-code{font-family:var(--addr); font-size:var(--f0); color:var(--t4);
   text-transform:uppercase; letter-spacing:var(--lscap)}
-.hcard .hc-state{display:flex; align-items:center; gap:7px; margin:8px 0}
+.hcard .hc-state{display:flex; align-items:flex-start; gap:8px; margin:8px 0}
 .hcard p{margin:8px 0 0; font-size:var(--f1); color:var(--t2); line-height:1.5}
 .hcard .hc-rows{margin-top:9px; border-top:1px solid var(--line); padding-top:8px}
 .hcard .hc-row{display:flex; justify-content:space-between; gap:12px;
@@ -343,11 +343,30 @@ a.m:hover{filter:brightness(1.1); transform:translateY(-1px)}
 .hcard .s-path{font-family:var(--addr); color:var(--t3); overflow:hidden;
   text-overflow:ellipsis; white-space:nowrap; direction:rtl; text-align:right}
 .hcard .s-br{font-size:var(--f0); color:var(--t4); margin:0 0 3px}
-.hcard{max-width:390px}
+.hcard{max-width:390px; max-height:calc(100vh - 16px); overflow:hidden}
 .hcard .hc-cls{margin-top:8px; padding-top:8px; border-top:1px solid var(--line);
   font-size:var(--f1); color:var(--down)}
 .hcard .hc-go{margin-top:9px; font-size:var(--f1); color:var(--t3);
   font-family:var(--addr); word-break:break-all}
+/* A flex item will not shrink below the width of its own text unless it is
+   told it may, so the sentence beside the mark, the value on a row and the
+   path on an evidence line each pushed straight past the card border and were
+   read on the page behind it. Every card on the board did it. */
+.hcard .hc-state .m{flex:0 0 auto}
+.hcard .hc-said{flex:1 1 auto; min-width:0; font-size:var(--f1);
+  line-height:1.45; color:var(--t2); overflow-wrap:anywhere}
+.hcard .hc-said.live{color:var(--up)}
+.hcard .hc-said.classical{color:var(--down)}
+.hcard .hc-said.work, .hcard .hc-said.mixed{color:#B97F13}
+.hcard .hc-said.unread, .hcard .hc-said.private{color:var(--t3)}
+.hcard h5{overflow-wrap:anywhere}
+.hcard .hc-code{overflow-wrap:anywhere}
+.hcard .hc-cls{overflow-wrap:anywhere}
+.hcard .hc-row span:first-child{flex:0 1 auto}
+.hcard .hc-row span:last-child{min-width:0; text-align:right; overflow-wrap:anywhere}
+.hcard .side-row .s-sch{flex:0 0 auto}
+.hcard .side-row .s-path{flex:1 1 auto; min-width:0}
+.hcard .s-br{overflow-wrap:anywhere}
 .trust{display:flex; gap:0; flex-wrap:wrap; border:1px solid var(--line);
   border-radius:9px; background:var(--panel); margin-bottom:18px; overflow:hidden}
 .trust div{flex:1 1 150px; padding:10px 13px; border-right:1px solid var(--line)}
@@ -855,7 +874,9 @@ function dossier(r, model){
          ? dlink(r.commit_url, r.running_commit.slice(0,12))
          : esc(r.running_commit.slice(0,12))) + '</span>');
   h += drow("Pinned to a build", r.build_pinned
-       ? '<span class="dgood">yes</span>'
+       ? '<span class="dgood">yes, ' + (r.pinned_by === "version"
+           ? "the node named its version and the project publishes that release here"
+           : "the node named the commit it is running") + '</span>'
        : '<span class="dwarn">no, every layer is capped below mainnet</span>');
   h += drow("Chain id", r.chain_id ? '<span class="mono">' + esc(String(r.chain_id)) + '</span>' : null);
   if(r.height != null)
@@ -1187,6 +1208,8 @@ function hcMove(ev){
   var x = ev.clientX + pad, y = ev.clientY + pad;
   if(x + w > window.innerWidth - 8) x = ev.clientX - w - pad;
   if(y + h > window.innerHeight - 8) y = ev.clientY - h - pad;
+  /* and a card taller than the window still has to end inside it */
+  y = Math.min(y, window.innerHeight - h - 8);
   c.style.left = Math.max(8, x) + "px";
   c.style.top = Math.max(8, y) + "px";
 }
@@ -1226,7 +1249,7 @@ function layerCard(L0, st, mk, best, r, lk){
   var h = '<h5>' + esc(L0.name) + '</h5><div class="hc-code">' +
           esc(L0.code || "") + ' &middot; weight ' + L0.weight + '</div>';
   h += '<div class="hc-state"><i class="m ' + mk[0] + '">' + mk[1] +
-       '</i><span class="tag ' + mk[0] + '">' + esc(mk[2]) + '</span></div>';
+       '</i><span class="hc-said ' + mk[0] + '">' + esc(mk[2]) + '</span></div>';
   h += '<p>' + esc(L0.what) + '</p>';
   var schemes = {};
   var ev = r.evidence || [];
@@ -1238,7 +1261,9 @@ function layerCard(L0, st, mk, best, r, lk){
   h += '<div class="hc-rows">';
   h += '<div class="hc-row"><span>Files confirmed</span><span>' + (st.files||0) + '</span></div>';
   if(sl.length) h += '<div class="hc-row"><span>Schemes</span><span>' + esc(sl.join(" ")) + '</span></div>';
-  h += '<div class="hc-row"><span>Build pinned</span><span>' + (r.build_pinned ? "yes" : "no") + '</span></div>';
+  h += '<div class="hc-row"><span>Build pinned</span><span>' +
+       (r.build_pinned ? (r.pinned_by === "version" ? "by version" : "by commit") : "no") +
+       '</span></div>';
   h += '</div>';
   // both sides, cited, because a netted figure hides the trade
   h += sideList(st.strong, "good", "Protecting this layer" +
@@ -1435,7 +1460,9 @@ function paintTable(rowsId, headId, colsId, list, L, model, all){
   var h = "";
   for(var i=0;i<by.length;i++){
     var r = by[i];
-    var readOk = !!(r.running_commit && (r.evidence||[]).length);
+    /* the index carries the findings themselves and the summary carries how
+       many there were, and either one answers whether the stack was opened */
+    var readOk = !!(r.running_commit && ((r.evidence||[]).length || r.findings));
     var held = (r.published === false);
     var acc = (r.coverage != null) ? r.coverage : coverage(r);
     h += '<tr class="row" data-i="' + i + '">' +
@@ -1661,16 +1688,149 @@ function bridges(){
 
 function paint(){ clocks(); board(); sdks(); bridges(); }
 
+/* The index carries a receipt for every finding, which is what makes a figure
+   checkable and is also why it is twenty six megabytes. The summary beside it
+   is the same reading with the receipts replaced by the counts, and it is
+   three hundred kilobytes. This page asked for the index and nothing else, so
+   every reader dragged the whole thing through the origin before a single row
+   appeared, measured at forty two to fifty one seconds, and the board sat on
+   Networks 0 and Read at waiting for all of it. Worse, a fetch that failed
+   went into a silent catch and the board then stayed empty for ever with no
+   word about why.
+
+   So the summary paints the board first and the index arrives behind the
+   reader, carrying the receipts into the cards and the evidence rows. The
+   figures are identical either way, because they come from the same pass. */
+function fromSummary(j){
+  var rows = j.networks || [], out = [];
+  for(var i=0;i<rows.length;i++){
+    var s = rows[i], sl = s.layers || {}, lay = {}, k;
+    for(k in sl){
+      if(!Object.prototype.hasOwnProperty.call(sl, k)) continue;
+      lay[k] = {stage: sl[k].stage, ladder_rung: sl[k].rung,
+                strong_count: sl[k].post_quantum_files,
+                weak_count: sl[k].classical_files,
+                capped_by_sdk: sl[k].capped_by_signing_kit,
+                measured: sl[k].measured, why: sl[k].why,
+                named: sl[k].named, state: sl[k].state,
+                weakest: sl[k].weakest, strength: sl[k].strength};
+    }
+    out.push({
+      chain: s.chain, name: s.name, sym: s.symbol, layer: s.layer,
+      tier: s.tier, node_lang: s.node_language,
+      contract_lang: s.contract_language,
+      position: s.position, rank: s.rank,
+      stage: s.stage, stage_name: s.stage_name,
+      weakest_name: s.weakest_layer,
+      coverage: s.accuracy, coverage_band: s.accuracy_band,
+      published: s.published, withheld_because: s.withheld_because,
+      build_pinned: s.build_pinned, pinned_by: s.pinned_by,
+      running_commit: s.running_commit, commit_url: s.commit_url,
+      resolved_by: s.resolved_by, version: s.version,
+      reported_by_node: s.reported_by_node, client: s.client,
+      chain_id: s.chain_id, height: s.height, advancing: s.advancing,
+      head_why: s.advancing_why,
+      height_at_last_pass: s.height_at_last_pass,
+      source_private: s.source_private,
+      carried: s.carried_from_earlier_pass,
+      findings: s.findings, rejected: s.candidates_rejected,
+      repo: s.repo, repo_url: s.repo_url,
+      sovereignty: s.sovereignty,
+      sdk_ceiling: s.signing_kit_ceiling, sdk_note: s.signing_kit_note,
+      operators: s.operators_asked, agree: s.operators_agreeing,
+      split: s.operators_split,
+      primitives: s.post_quantum_schemes,
+      genesis: s.opened_to_the_public, age_days: s.days_since_opening,
+      first_block_at: s.record_starts, first_block_days: s.days_of_record,
+      read_at: s.read_at,
+      layers: lay,
+      hash_reading: s.weakest_hash
+        ? {named: s.weakest_hash, bits: s.weakest_hash_bits,
+           preimage: s.weakest_hash_preimage_bits,
+           collision: s.weakest_hash_collision_bits,
+           category: s.weakest_hash_nist_category}
+        : null,
+      exposure: s.key_exposure
+        ? {state: s.key_exposure, window: s.key_exposure_window}
+        : null,
+      parameters: s.weakest_parameter_set
+        ? {lowest_named: s.weakest_parameter_set,
+           lowest_category: s.weakest_parameter_category, cited: []}
+        : null,
+      crosscheck: {checked: s.second_reader_checked,
+                   agree: s.second_reader_agreed,
+                   disagree: s.second_reader_differed},
+      /* the receipts live in the index, and this row is holding the board
+         open until that arrives */
+      evidence: [], crypto_repos: [], summary_only: true
+    });
+  }
+  return {written: j.written, reading: j.reading,
+          read_so_far: j.read_so_far,
+          networks_expected: j.networks_expected,
+          model: {layers: j.layers || [], stages: j.stages || []},
+          summary_only: true, by: out};
+}
+
+/* The edge declines to cache anything named .json whatever the origin asks
+   for, which is why the rest of this index serves its data at a .js name as
+   well, and the same rewrite now stands in front of these.
+
+   The edge then holds its own copy for four hours whatever the origin asks,
+   which for a reading that moves once a week is fine until the week it moves.
+   It keys on the whole address including the query, so the address carries
+   which reading is wanted. Until a pass has announced itself that is today's
+   date, and from the moment the socket names a pass it is that pass, so a new
+   reading is never read through an old copy. */
+var STAMP = (function(){
+  var d = new Date();
+  return "" + d.getUTCFullYear() +
+         ("0" + (d.getUTCMonth() + 1)).slice(-2) +
+         ("0" + d.getUTCDate()).slice(-2);
+})();
+
+function grab(url, fallback){
+  var q = (url.indexOf("?") < 0 ? "?" : "&") + "at=" + encodeURIComponent(STAMP);
+  return fetch(url + q, {cache:"no-store"})
+    .then(function(x){ if(!x.ok) throw 0; return x.json(); })
+    .catch(function(){
+      return fetch(fallback, {cache:"no-store"})
+        .then(function(x){ if(!x.ok) throw 0; return x.json(); });
+    });
+}
+
+function cannot(why){
+  var w = document.getElementById("s-when");
+  if(w) w.textContent = why;
+}
+
 function load(){
   /* addressed from the root rather than from here, because this page is
      served out of a folder and the index it reads is written beside the site
      by the oracle, not by the build */
-  fetch("/quantum.json", {cache:"no-store"})
-    .then(function(x){ if(!x.ok) throw 0; return x.json(); })
+  grab("/quantum-summary.js", "/quantum-summary.json")
+    .then(function(j){
+      if(j && j.written) STAMP = j.written;
+      /* A copy written before this page learned to paint from it carries no
+         sovereignty and no measured reading, and painting a row off that one
+         puts every network under the wrong board and calls a measurement that
+         was taken a measurement nobody took. An old copy waits for the index
+         instead of showing the wrong thing. */
+      var rows = (j && j.networks) || [];
+      if(!rows.length || !rows[0].sovereignty) return;
+      /* the index may already have landed, and it is the better copy */
+      if(!DATA || DATA.summary_only){ DATA = fromSummary(j); paint(); }
+    })
+    .catch(function(){});
+  grab("/quantum.js", "/quantum.json")
     .then(function(j){ DATA = j; paint(); })
-    .catch(function(){ /* the file is not there yet, the page stays as it is */ });
-  fetch("/quantum_sdks.json", {cache:"no-store"})
-    .then(function(x){ if(!x.ok) throw 0; return x.json(); })
+    .catch(function(){
+      /* A silent catch left the board empty with nothing said. If the summary
+         painted it the figures are already right and only the receipts are
+         missing, and if it did not then the reader has to be told. */
+      if(!DATA) cannot("the index could not be read");
+    });
+  grab("/quantum_sdks.js", "/quantum_sdks.json")
     .then(function(j){ KITS = j; sdks(); })
     .catch(function(){});
 }
@@ -1701,7 +1861,12 @@ function listen(){
     var m; try { m = JSON.parse(ev.data); } catch(e){ return; }
     /* an update means the file on disk changed, so the full index is read
        again rather than trusted from the short message */
-    if(m.type === "update" || m.type === "index") load();
+    /* the message names the pass, so the next fetch asks for that pass by
+       name rather than for whatever the edge is still holding */
+    if(m.type === "update" || m.type === "index"){
+      if(m.written) STAMP = m.written;
+      load();
+    }
   };
   w.onclose = function(){
     SOCK = null; mark(false);
